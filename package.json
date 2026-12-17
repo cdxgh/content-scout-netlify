@@ -1,0 +1,20 @@
+{
+  "name": "content-scout-netlify",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^10.0.0",
+    "google-auth-library": "^9.15.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^23.0.0"
+  }
+}

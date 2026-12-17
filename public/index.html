@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IndiaMART Content Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* IndiaMART palette: navy wordmark, red "M", teal action colour */
+  :root{
+    --bg:#f3f5fa;
+    --surface:#ffffff;
+    --soft:#f6f7fb;
+    --ink:#141a3d;
+    --muted:#626a86;
+    --line:#e3e7f0;
+    --navy:#1b2a72;
+    --navy-2:#2a3d9e;
+    --navy-dk:#111a4d;
+    --red:#d9261c;
+    --teal:#00a09a;
+    --teal-dk:#00857f;
+    --teal-soft:#e3f6f5;
+    --rank-a:#16a05d;
+    --rank-b:#e58a00;
+    --rank-c:#d9261c;
+    --rank-n:#9aa0b8;
+    --yt-red:#e62117;
+    --ig-pink:#d62976;
+    --live-bg:#e3f6f5;
+    --live-fg:#00766f;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(17,26,77,.05), 0 8px 24px rgba(17,26,77,.06);
+    --shadow-lg:0 14px 44px rgba(17,26,77,.16);
+    font-size:16px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5;}
+  h1,h2,h3{font-weight:800;margin:0;letter-spacing:-0.02em;}
+  button,select,input,textarea{font-family:inherit;}
+  :focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+
+  /* ---------- top bar ---------- */
+  .topbar{background:#fff;position:sticky;top:0;z-index:30;box-shadow:0 1px 0 var(--line);}
+  .topbar::after{content:"";display:block;height:3px;
+    background:linear-gradient(90deg,var(--red) 0 16%,var(--navy) 16% 84%,var(--teal) 84% 100%);}
+  .topbar-inner{max-width:1280px;margin:0 auto;padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:16px;}
+  .brand img{height:48px;width:auto;display:block;}
+  .brand .wordmark{font-weight:800;font-size:1.5rem;color:var(--navy);letter-spacing:-0.03em;}
+  .brand .wordmark b{color:var(--red);}
+  .brand-text{border-left:1px solid var(--line);padding-left:16px;}
+  .brand-text .name{font-weight:800;font-size:1.08rem;color:var(--navy);line-height:1.2;}
+  .brand-text .sub{font-size:0.8rem;color:var(--muted);margin-top:2px;}
+  .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .conn-pill{display:inline-flex;align-items:center;gap:8px;background:var(--live-bg);color:var(--live-fg);font-weight:800;font-size:0.74rem;
+    letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;border-radius:999px;}
+  .conn-pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(0,160,154,.18);}
+  .conn-pill.warn{background:#fff4e5;color:#b86a00;}
+  .conn-pill.warn::before{box-shadow:0 0 0 3px rgba(229,138,0,.18);}
+  .settings-btn{border:1.5px solid var(--navy);background:#fff;color:var(--navy);padding:8px 16px;border-radius:10px;
+    font-size:0.86rem;font-weight:700;cursor:pointer;transition:all .15s;}
+  .settings-btn:hover{background:var(--navy);color:#fff;}
+
+  /* ---------- hero ---------- */
+  .hero{color:#fff;
+    background:
+      radial-gradient(900px 360px at 88% -20%, rgba(0,160,154,.38), transparent 60%),
+      radial-gradient(700px 320px at -5% 120%, rgba(217,38,28,.26), transparent 60%),
+      linear-gradient(135deg,var(--navy-dk) 0%,var(--navy) 55%,var(--navy-2) 100%);}
+  .hero-inner{max-width:1280px;margin:0 auto;padding:48px 28px 112px;}
+  .hero h1{font-size:clamp(2rem,4vw,3.3rem);line-height:1.1;color:#fff;}
+  .hero h1 .grad{background:linear-gradient(90deg,#7fe7df 0%,#ffffff 90%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p{margin:14px 0 0;color:rgba(255,255,255,.82);max-width:640px;font-size:1.02rem;}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px 80px;}
+
+  /* ---------- search panel ---------- */
+  .search-panel{position:relative;margin-top:-76px;margin-bottom:26px;background:var(--surface);border:1px solid var(--line);
+    border-radius:20px;box-shadow:var(--shadow-lg);padding:18px;}
+  .searchbar{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;}
+  .search-field{flex:1;min-width:260px;position:relative;}
+  .search-field svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--muted);}
+  .searchbar input[type=text]{width:100%;padding:16px 18px 16px 50px;font-size:1.02rem;border:1.5px solid var(--line);
+    border-radius:12px;background:var(--soft);color:var(--ink);transition:all .15s;}
+  .searchbar input[type=text]::placeholder{color:#9a9fb7;}
+  .searchbar input[type=text]:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(0,160,154,.14);}
+  .searchbar select{border:1.5px solid var(--line);border-radius:12px;background:var(--soft);padding:0 14px;
+    font-size:0.93rem;color:var(--ink);cursor:pointer;}
+  .searchbar label.india-pref{display:flex;align-items:center;gap:8px;font-size:0.9rem;color:var(--ink);padding:0 16px;
+    background:var(--soft);border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500;}
+  .searchbar label.india-pref input{accent-color:var(--teal);width:16px;height:16px;}
+  .searchbar button.go{display:inline-flex;align-items:center;gap:8px;background:var(--teal);color:#fff;border:none;padding:0 32px;
+    border-radius:12px;font-weight:700;font-size:1rem;cursor:pointer;transition:background .15s;box-shadow:0 6px 16px rgba(0,160,154,.3);}
+  .searchbar button.go:hover{background:var(--teal-dk);}
+  .searchbar button.go:disabled{opacity:.45;cursor:default;box-shadow:none;}
+  .hint-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    margin-top:14px;padding:12px 4px 0;border-top:1px dashed var(--line);}
+  .hint-row .status{font-size:0.83rem;color:var(--muted);}
+  .hint-row .status.ok{color:var(--live-fg);font-weight:700;}
+  .hint-row .status.warn{color:#b86a00;font-weight:700;}
+
+  /* ---------- AI ranking bar ---------- */
+  .ai-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);
+    border-left:4px solid var(--teal);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:0.88rem;color:var(--ink);box-shadow:var(--shadow);}
+  .ai-bar.off{border-left-color:var(--rank-b);color:#7a4a00;}
+  .ai-bar .spinner{width:16px;height:16px;}
+  .ai-bar span{flex:1;min-width:220px;}
+  .link-btn{background:none;border:1.5px solid var(--line);color:var(--ink);padding:6px 14px;border-radius:10px;font-size:0.84rem;font-weight:700;cursor:pointer;}
+  .link-btn:hover{border-color:var(--red);color:var(--red);}
+  .link-btn:disabled{opacity:.5;cursor:default;}
+
+  /* ---------- rank breakdown + help ---------- */
+  .bd-head{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:0.78rem;color:var(--ink);}
+  .bd-head b{color:var(--navy);}
+  .bd-toggle{background:none;border:none;color:var(--teal-dk);font-size:0.72rem;font-weight:700;cursor:pointer;padding:0;white-space:nowrap;}
+  .bd-table{width:100%;border-collapse:collapse;font-size:0.68rem;}
+  .bd-table th,.bd-table td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:right;}
+  .bd-table th:first-child,.bd-table td:first-child{text-align:left;}
+  .bd-table th{color:var(--muted);font-weight:700;}
+  .bd-table tr.bd-zero td{color:var(--rank-n);}
+  .bd-table tr.bd-total td{font-weight:800;color:var(--navy);border-bottom:none;}
+  .modal.wide{max-width:980px;}
+  .ver-link{color:var(--teal-dk);font-weight:700;text-decoration:none;}
+  .ver-link:hover{text-decoration:underline;}
+  .wn-ver{margin:16px 0 6px;font-size:0.92rem;font-weight:800;color:var(--navy);}
+  .wn-ver span{font-weight:600;color:var(--muted);font-size:0.8rem;}
+  .wn-list{margin:0;padding-left:20px;font-size:0.86rem;line-height:1.55;color:var(--ink);}
+  .wn-list li{margin-bottom:3px;}
+  #rankHelpBody{margin-bottom:12px;}
+  .rh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+  .rh-grid h4{margin:0 0 8px;font-size:0.82rem;color:var(--navy);}
+  .rh-table{border-collapse:collapse;font-size:0.8rem;width:100%;}
+  .rh-table th,.rh-table td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;}
+  .rh-table th{color:var(--muted);}
+  .rh-step{font-size:0.78rem;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;}
+  .rh-step b{flex-basis:100%;color:var(--ink);}
+  .rh-step span{background:var(--soft);border-radius:6px;padding:1px 6px;color:var(--muted);}
+  .rh-note{font-size:0.78rem;color:var(--muted);margin:8px 0 0;}
+
+  /* ---------- KPI strip (doubles as rank filter) ---------- */
+  .stats{display:grid;grid-template-columns:1.3fr repeat(4,1fr);background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px;}
+  .stat{position:relative;border:none;border-right:1px solid var(--line);border-top:4px solid transparent;background:transparent;
+    padding:18px 22px 20px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;transition:background .15s;}
+  .stat:last-child{border-right:none;}
+  .stat:hover{background:var(--soft);}
+  .stat .k{font-size:0.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:8px;color:var(--muted);}
+  .stat .k .dot{width:8px;height:8px;border-radius:50%;}
+  .stat .v{font-size:2.4rem;font-weight:800;line-height:1.1;margin-top:8px;letter-spacing:-0.02em;}
+  .stat .d{font-size:0.83rem;color:var(--muted);margin-top:2px;}
+  .stat.total{background:var(--navy);color:#fff;border-top-color:var(--red);}
+  .stat.total:hover{background:var(--navy-2);}
+  .stat.total .k,.stat.total .d{color:rgba(255,255,255,.8);}
+  .stat.A{border-top-color:var(--rank-a);} .stat.A .v{color:var(--rank-a);} .stat.A .dot{background:var(--rank-a);}
+  .stat.B{border-top-color:var(--rank-b);} .stat.B .v{color:var(--rank-b);} .stat.B .dot{background:var(--rank-b);}
+  .stat.C{border-top-color:var(--rank-c);} .stat.C .v{color:var(--rank-c);} .stat.C .dot{background:var(--rank-c);}
+  .stat.N{border-top-color:var(--rank-n);} .stat.N .v{color:var(--rank-n);} .stat.N .dot{background:var(--rank-n);}
+  .stat.active:not(.total){background:var(--teal-soft);}
+  .stat.active::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--teal);pointer-events:none;}
+  .stat.total.active::after{box-shadow:inset 0 0 0 3px #7fe7df;}
+
+  /* ---------- filter panel ---------- */
+  .filter-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 18px;}
+  .filter-row{display:flex;gap:10px 32px;align-items:center;flex-wrap:wrap;padding:12px 0;}
+  .filter-row + .filter-row{border-top:1px solid var(--line);}
+  .filter-group{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+  .filter-group .lbl{font-size:0.7rem;color:var(--muted);font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-right:4px;min-width:78px;}
+  .chip{border:1px solid var(--line);background:var(--soft);padding:7px 14px;border-radius:999px;font-size:0.87rem;cursor:pointer;
+    color:var(--ink);font-weight:600;display:inline-flex;align-items:center;gap:7px;transition:all .12s;user-select:none;}
+  .chip:hover{border-color:var(--navy-2);background:#fff;}
+  .chip .cnt{background:#fff;color:var(--muted);font-weight:700;font-size:0.74rem;padding:1px 8px;border-radius:999px;border:1px solid var(--line);}
+  .chip.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+  .chip.active .cnt{background:rgba(255,255,255,.16);color:#fff;border-color:transparent;}
+  .chip .ic{width:16px;height:16px;display:inline-block;}
+
+  /* ---------- results toolbar ---------- */
+  .toolbar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px;flex-wrap:wrap;gap:12px;}
+  .toolbar .counts{font-size:0.93rem;color:var(--muted);}
+  .toolbar .counts b{color:var(--navy);}
+  .toolbar .filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .toolbar select.sort{border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;font-size:0.88rem;background:#fff;color:var(--ink);cursor:pointer;}
+  .export-btn{border:1.5px solid var(--teal);color:var(--teal-dk);background:#fff;padding:8px 16px;border-radius:10px;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all .15s;}
+  .export-btn:hover{background:var(--teal);color:#fff;}
+
+  /* ---------- result cards ---------- */
+  /* Medium cards: 2 per row on a laptop half-screen, 3-4 on a full laptop, 5 on a wide monitor */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+    box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+  .thumb-wrap{position:relative;background:#e8ebf3;aspect-ratio:4/5;max-height:380px;overflow:hidden;}
+  .thumb-wrap img{width:100%;height:100%;object-fit:cover;display:block;}
+  .thumb-wrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:38%;background:linear-gradient(transparent,rgba(17,26,77,.55));pointer-events:none;}
+  .thumb-wrap .noimg{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:0.8rem;}
+  .platform-tag{position:absolute;top:10px;left:10px;z-index:1;padding:4px 10px;border-radius:8px;font-size:0.7rem;font-weight:800;color:#fff;letter-spacing:.02em;}
+  .platform-tag.yt{background:var(--yt-red);}
+  .platform-tag.ig{background:linear-gradient(135deg,#f58529,var(--ig-pink) 55%,#8134af);}
+  .rank-tag{position:absolute;top:10px;right:10px;z-index:1;width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.95);
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.95rem;color:var(--muted);border:2px solid #fff;
+    box-shadow:0 4px 10px rgba(17,26,77,.2);}
+  .rank-tag.A{background:var(--rank-a);color:#fff;}
+  .rank-tag.B{background:var(--rank-b);color:#fff;}
+  .rank-tag.C{background:var(--rank-c);color:#fff;}
+  .geo-tag{position:absolute;bottom:10px;left:10px;z-index:1;padding:3px 10px;border-radius:999px;font-size:0.7rem;font-weight:700;background:rgba(255,255,255,.95);color:var(--navy);}
+  .geo-tag.likely{color:var(--muted);border:1px dashed var(--rank-n);}
+  .flag-tag{position:absolute;bottom:10px;right:10px;z-index:1;padding:4px 12px;border-radius:999px;font-size:0.76rem;font-weight:800;background:var(--red);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);}
+  .flag-note{font-size:0.78rem;font-weight:600;color:#8a1a14;background:#fdecec;border-left:4px solid var(--red);border-radius:8px;padding:7px 10px;}
+  .card.flagged{border:2px solid var(--red);}
+  .card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:9px;flex:1;}
+  .card-title{font-size:0.95rem;font-weight:700;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .card-creator{font-size:0.8rem;color:var(--muted);font-weight:500;}
+  .type-row{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;}
+  .type-tag{font-size:0.7rem;font-weight:700;padding:3px 10px;border-radius:999px;cursor:help;white-space:nowrap;}
+  .type-tag.brand{background:#e8edff;color:var(--navy);}
+  .type-tag.influencer{background:#f6e8ff;color:#7a2bb0;}
+  .type-tag.collab{background:#fff1e0;color:#b25e00;}
+  .type-tag.unclear{background:#eef0f5;color:var(--muted);}
+  .type-select,.rank-select{border:1px solid var(--line);border-radius:8px;font-size:0.75rem;padding:4px 8px;background:#fff;color:var(--ink);cursor:pointer;}
+  .type-select{max-width:112px;min-width:0;}
+  .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(50px,1fr));gap:6px;}
+  .stat-row span{background:var(--soft);border-radius:8px;padding:5px 4px;text-align:center;font-size:0.74rem;color:var(--muted);}
+  .stat-row span b{display:block;color:var(--ink);font-weight:800;font-size:0.86rem;}
+  .ai-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+  .ai-row span{background:var(--teal-soft);border-radius:8px;padding:6px 2px;text-align:center;font-size:0.7rem;color:var(--live-fg);font-weight:700;}
+  .ai-row span.fixed{background:#fff4e5;color:#9a5a00;outline:2px solid var(--rank-b);}
+  .ai-row span s{color:var(--muted);font-weight:600;margin-right:3px;}
+  .ai-row span b{display:block;color:var(--ink);font-weight:800;font-size:0.9rem;}
+  /* Teach the AI */
+  .fix-btn{align-self:flex-start;border:1.5px solid var(--teal);color:var(--teal-dk);background:#fff;border-radius:10px;padding:6px 12px;font-weight:700;font-size:0.8rem;cursor:pointer;}
+  .fix-btn:hover{background:var(--teal-soft);}
+  .fix-panel{border:2px solid var(--teal);border-radius:12px;padding:12px;background:#fbfffe;display:flex;flex-direction:column;gap:9px;}
+  .fix-panel h4{margin:0;font-size:0.85rem;color:var(--navy);}
+  .fix-line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.8rem;}
+  .seg{display:flex;gap:4px;}
+  .seg button{width:32px;padding:4px 0;border:1px solid var(--line);border-radius:6px;font-weight:700;font-size:0.8rem;background:#fff;cursor:pointer;color:var(--ink);}
+  .seg button.ai{border:1.5px dashed var(--muted);}
+  .seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+  .fix-panel textarea{width:100%;font-family:inherit;font-size:0.8rem;border:1.5px solid var(--line);border-radius:8px;padding:8px;resize:vertical;background:var(--soft);}
+  .fix-note{font-size:0.72rem;color:var(--muted);}
+  .fix-actions{display:flex;gap:8px;}
+  .fix-save{background:var(--teal);color:#fff;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:0.82rem;}
+  .fix-save:disabled{opacity:.5;cursor:default;}
+  .fix-cancel{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;}
+  .fixed-badge{align-self:flex-start;font-size:0.74rem;font-weight:700;color:#9a5a00;background:#fff4e5;padding:3px 10px;border-radius:999px;}
+  .teach-log{font-size:0.82rem;background:var(--soft);border-radius:10px;padding:12px;max-height:220px;overflow:auto;white-space:pre-wrap;}
+  .ai-reason{font-size:0.75rem;color:var(--muted);line-height:1.4;}
+  .ai-reason b{color:var(--navy);}
+  .ai-obs{font-size:0.74rem;color:var(--muted);line-height:1.4;}
+  .ai-obs summary{cursor:pointer;color:var(--teal-dk);font-weight:700;}
+  .ai-pending{font-size:0.76rem;color:var(--muted);display:flex;align-items:center;gap:6px;}
+  .ai-pending .spinner{width:12px;height:12px;}
+  .ai-err{font-size:0.74rem;color:#a3261c;background:#fdecec;border-radius:8px;padding:5px 8px;}
+  .eng-row{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);}
+  .eng-val{font-size:0.82rem;font-weight:800;color:var(--navy);background:#e8edff;padding:3px 10px;border-radius:999px;}
+  .card-links a{font-size:0.84rem;color:var(--teal-dk);text-decoration:none;font-weight:700;}
+  .card-links a:hover{text-decoration:underline;}
+  .raw-toggle{font-size:0.72rem;color:var(--rank-n);cursor:pointer;text-decoration:underline;background:none;border:none;padding:0;text-align:left;}
+  .raw-pre{font-size:0.68rem;background:var(--soft);padding:8px;border-radius:8px;max-height:140px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:0;}
+
+  /* ---------- empty / loading / error ---------- */
+  .empty-state{padding:64px 20px;text-align:center;color:var(--muted);background:var(--surface);border:1.5px dashed #cdd3e3;border-radius:var(--radius);}
+  .empty-state .empty-ic{width:56px;height:56px;margin:0 auto 14px;border-radius:16px;background:var(--teal-soft);color:var(--teal-dk);
+    display:flex;align-items:center;justify-content:center;}
+  .empty-state h3{font-size:1.15rem;margin-bottom:6px;color:var(--navy);}
+  .empty-state p{margin:0;font-size:0.92rem;}
+  .loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:0.92rem;padding:18px 0;}
+  .spinner{width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--teal);border-radius:50%;animation:spin .7s linear infinite;flex:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #loadMoreRow{text-align:center;margin-top:28px;}
+  .more-btn{background:var(--navy);color:#fff;border:none;padding:13px 32px;border-radius:12px;font-weight:700;font-size:0.95rem;cursor:pointer;
+    box-shadow:0 6px 16px rgba(27,42,114,.28);transition:background .15s;}
+  .more-btn:hover{background:var(--navy-2);}
+  .more-note,.more-end{font-size:0.84rem;color:var(--muted);margin:10px 0 0;}
+  #loadMoreRow .loading{justify-content:center;}
+  .error-banner{background:#fdecec;border:1px solid #f3c1bd;border-left:4px solid var(--red);color:#a3261c;padding:12px 18px;border-radius:12px;font-size:0.87rem;margin-bottom:14px;}
+
+  /* ---------- connections modal ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(17,26,77,.5);display:none;align-items:center;justify-content:center;z-index:50;padding:24px;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--surface);border-radius:18px;border-top:5px solid var(--navy);max-width:660px;width:100%;max-height:88vh;overflow-y:auto;
+    padding:30px 32px;box-shadow:0 20px 60px rgba(17,26,77,.3);}
+  .modal h2{font-size:1.45rem;margin-bottom:6px;color:var(--navy);}
+  .modal .sub{color:var(--muted);font-size:0.88rem;margin-bottom:20px;}
+  .field-group{margin-bottom:18px;}
+  .field-group label{display:flex;align-items:center;font-size:0.84rem;font-weight:700;margin-bottom:5px;}
+  .field-group .desc{font-size:0.79rem;color:var(--muted);margin-bottom:6px;}
+  .field-group input,.field-group textarea{width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:0.88rem;background:var(--soft);color:var(--ink);}
+  .field-group textarea{font-family:Consolas,'SF Mono',monospace;font-size:0.78rem;resize:vertical;}
+  .field-group input:focus,.field-group textarea:focus{outline:none;border-color:var(--teal);background:#fff;}
+  .key-state{font-size:0.7rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#eef0f5;color:var(--muted);margin-left:8px;}
+  .key-state.on{background:var(--teal-soft);color:var(--live-fg);}
+  .section-label{font-size:0.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--navy);margin:24px 0 8px;border-top:1px solid var(--line);padding-top:18px;}
+  .section-label.first{border-top:none;margin-top:0;padding-top:0;}
+  .modal-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap;}
+  .modal-actions .right{display:flex;gap:14px;align-items:center;}
+  .save-btn{background:var(--teal);color:#fff;border:none;padding:12px 26px;border-radius:10px;font-weight:700;cursor:pointer;font-size:0.92rem;}
+  .save-btn:hover{background:var(--teal-dk);}
+  .save-btn:disabled{opacity:.4;cursor:default;}
+  .close-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.86rem;}
+  .danger-link{background:none;border:none;color:var(--red);cursor:pointer;font-size:0.86rem;font-weight:600;}
+  .helptext{font-size:0.82rem;color:#444b6b;background:#f1f3fa;padding:12px 14px;border-radius:10px;margin-bottom:14px;line-height:1.55;}
+  .helptext.info{background:var(--teal-soft);color:#0b4f4b;}
+  .helptext a{color:var(--teal-dk);font-weight:700;}
+  .helptext code{background:#fff;padding:1px 5px;border-radius:4px;font-size:0.85em;}
+  #adminNote:empty{display:none;}
+
+  @media (max-width:900px){
+    .stats{grid-template-columns:repeat(2,1fr);}
+    .stat{border-bottom:1px solid var(--line);}
+    .stat.total{grid-column:1 / -1;border-right:none;}
+    .brand img{height:38px;}
+    .brand-text .sub{display:none;}
+    .hero-inner{padding:34px 20px 100px;}
+    .wrap{padding:0 16px 60px;}
+    .search-field{flex-basis:100%;}
+    .searchbar select,.searchbar label.india-pref,.searchbar button.go{min-height:46px;flex:1 1 auto;justify-content:center;}
+    .filter-group .lbl{min-width:0;flex-basis:100%;}
+  }
+  @media (prefers-reduced-motion:reduce){ .stat,.card,.spinner{transition:none;animation:none;} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="wordmark">india<b>m</b>art</span>
+      <div class="brand-text">
+        <div class="name">Content Scout</div>
+        <div class="sub">YouTube Shorts &amp; Instagram Reels by MCAT</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="conn-pill" id="connPill">Checking…</span>
+      <button class="settings-btn" id="openTeach">🎓 Teach AI</button>
+      <button class="settings-btn" id="openRankHelp">📊 Rank criteria</button>
+      <button class="settings-btn" id="openSettings">⚙ Connections</button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Welcome to IndiaMART <span class="grad">Content Scout</span></h1>
+    <p>Search a category and get matching YouTube Shorts and Instagram Reels, ranked by AI on production, hook, message and product quality plus engagement. Searches and AI scoring use the app owner's shared API credits.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="search-panel">
+    <div class="searchbar">
+      <div class="search-field">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="mcatInput" placeholder="Search an MCAT, e.g. Commercial Kitchen Equipments">
+      </div>
+      <select id="perPlatform">
+        <option value="20" selected>20 per load</option>
+        <option value="50">50 per load</option>
+        <option value="100">100 per load</option>
+      </select>
+      <label class="india-pref" title="Ticked: YouTube is asked for Indian results, and only confirmed or likely Indian creators are kept on YouTube and Instagram (Instagram: Indian sign in caption, hashtags, name, bio or location). Others are skipped before AI, so no Gemini tokens are spent on them. Unticked: creators from all countries. Applies from the next search.">
+        <input type="checkbox" id="indiaOnly" checked> India only
+      </label>
+      <label class="india-pref" title="After each search, AI watches every video (YouTube first, then Instagram) and ranks it using the app owner's Gemini key and quota.">
+        <input type="checkbox" id="autoAi" checked> AI-rank automatically
+      </label>
+      <button class="go" id="searchBtn">Search</button>
+    </div>
+    <div class="hint-row">
+      <div class="status" id="connStatus">Checking connections…</div>
+      <div class="status">Rank: A ≥ 60%, B 35–59%, C 1–34%, from the weighted Content Rank sheet. Missing data = Parameters missing.</div>
+    </div>
+  </section>
+
+  <div id="errorBanner"></div>
+  <div id="loadingRow" style="display:none" class="loading"><div class="spinner"></div><span id="loadingText">Searching…</span></div>
+
+  <div id="aiBar"></div>
+  <div id="resultsArea"></div>
+  <div id="loadMoreRow"></div>
+</div>
+
+<div class="modal-overlay" id="whatsNewModal">
+  <div class="modal">
+    <h2>What's new</h2>
+    <div class="sub">Changes after the testing feedback. Old searches keep their old scores: search again to use the latest version.</div>
+
+    <div class="wn-ver">v1.15 · Smoother loading <span>7 Oct</span></div>
+    <ul class="wn-list">
+      <li>Load more follows the Source you pick: Instagram selected loads only new reels, YouTube only new Shorts, All sources loads both.</li>
+      <li>The page keeps your place when new videos are added, instead of jumping.</li>
+    </ul>
+
+    <div class="wn-ver">v1.14 · More Instagram reels <span>7 Oct</span></div>
+    <ul class="wn-list">
+      <li>Instagram is searched for the MCAT, its hashtag form and a product-related term at once (e.g. "bar bending machine", "barbendingmachine", "industrial bar bending machine") and the results are merged.</li>
+      <li>The results line shows how many reels were found and how many were skipped, and why.</li>
+    </ul>
+
+    <div class="wn-ver">v1.13 · Teach the AI <span>7 Oct</span></div>
+    <ul class="wn-list">
+      <li><b>✏️ Correct AI score</b> on each card: the team fixes wrong scores, the rank updates straight away.</li>
+      <li>Corrections are saved to the <b>AI Corrections</b> sheet, and the AI reads the latest ones before every review.</li>
+      <li><b>🎓 Teach AI</b> button: AI-vs-team match %, and a run on videos already ranked by hand.</li>
+      <li>Cards resized to fit the screen.</li>
+    </ul>
+
+    <div class="wn-ver">v1.12 · Stricter AI scoring <span>7 Oct</span></div>
+    <ul class="wn-list">
+      <li>Production 5 only for steady, well-lit, sharp videos with clear voice; normal phone videos are 3.</li>
+      <li>AI notes what it saw before scoring (<b>What AI saw</b> on each card); same video, same score every time.</li>
+      <li><b>Team scoring notes</b> box in Connections.</li>
+      <li>Gemini busy (503): switches to a backup model and retries on its own.</li>
+    </ul>
+
+    <div class="wn-ver">v1.11 · Instagram followers <span>7 Oct</span></div>
+    <ul class="wn-list">
+      <li>Follower counts are looked up from each creator's profile, so Instagram reels now get ranked.</li>
+    </ul>
+
+    <div class="wn-ver">v1.10 and earlier · Filters and limits <span>6 Oct</span></div>
+    <ul class="wn-list">
+      <li>Instagram: reels must mention the MCAT; India only skips non-Indian creators before AI.</li>
+      <li>Gemini free limit: the tool waits and retries instead of failing.</li>
+      <li>Instagram capped at 100 reels per search (Apify limit).</li>
+    </ul>
+
+    <div class="modal-actions"><span></span><button class="save-btn" id="closeWhatsNew">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="teachModal">
+  <div class="modal">
+    <h2>Teach the AI</h2>
+    <div class="sub">The AI reads the team's latest corrections before every review, so it learns to score the way your team does.</div>
+    <div class="helptext info"><b>Two ways to teach it:</b><br>
+      1. <b>On any card:</b> click <b>✏️ Correct AI score</b>, pick the right scores and say why.<br>
+      2. <b>From videos you already ranked by hand:</b> add them to the <b>Manual Ranks</b> tab of the corrections sheet (YouTube links, MCAT, Production / Hook / USP / Product as 1, 3 or 5, optional reason), then click <b>Run</b> below. The AI scores each one and every difference is saved as a correction.</div>
+    <div id="teachStats" class="helptext"></div>
+    <div id="teachLog" class="teach-log" style="display:none"></div>
+    <div class="modal-actions">
+      <a id="teachSheetLink" class="close-btn" href="#" target="_blank" style="display:none">Open corrections sheet ↗</a>
+      <div class="right">
+        <button class="close-btn" id="closeTeach">Close</button>
+        <button class="save-btn" id="runTeach">Run on Manual Ranks</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rankModal">
+  <div class="modal wide">
+    <h2>Content Rank criteria</h2>
+    <div class="sub">How every video is scored and ranked. Open a card's "Show breakdown" to see its own numbers.</div>
+    <div id="rankHelpBody"></div>
+    <div class="modal-actions"><a href="#" id="openWhatsNew" class="ver-link" title="Changes made after testing feedback">What's new in this version (v1.15)</a><button class="save-btn" id="closeRankHelp">Close</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal">
+    <h2>Connections</h2>
+    <div class="sub">The owner manages shared API keys. Requests run server-side, so keys are never sent to your browser.</div>
+    <div class="helptext info" id="adminNote"></div>
+
+    <div class="section-label first admin-only">YouTube Data API</div>
+    <div class="helptext admin-only">
+      Free key, takes 2 minutes: go to <a href="https://console.cloud.google.com/" target="_blank">console.cloud.google.com</a> →
+      create a project → <b>APIs &amp; Services → Library</b> → enable <b>"YouTube Data API v3"</b> →
+      <b>Credentials → Create Credentials → API key</b>. Paste it below. Free tier covers roughly 100 searches/day.
+    </div>
+    <div class="field-group admin-only">
+      <label>YouTube API key <span class="key-state" id="ytState"></span></label>
+      <input type="text" id="ytKey" placeholder="AIza...">
+    </div>
+
+    <div class="section-label admin-only">Instagram (via Apify)</div>
+    <div class="helptext info user-only">
+      Instagram searches use the app owner's Apify connection and credits. You do not need to enter an API key.
+    </div>
+    <div class="helptext admin-only">
+      Instagram has no public search API for other people's content, so this uses a paid Apify actor instead.
+      Pick any "Instagram hashtag/keyword/reel scraper" actor from the <a href="https://apify.com/store" target="_blank">Apify Store</a>
+      that returns likes/comments/plays — open its <b>API</b> tab to copy the exact Actor ID and a sample input.
+      Running actors on someone else's public content is a paid scraping service, subject to Instagram's own terms —
+      that's on the actor provider and your Apify usage, not something this page controls.
+    </div>
+    <div class="field-group admin-only">
+      <label>Apify API token <span class="key-state" id="igState"></span></label>
+      <input type="text" id="apifyToken" placeholder="apify_api_...">
+    </div>
+    <div class="admin-only">
+      <div class="field-group">
+        <label>Actor ID</label>
+        <div class="desc">e.g. <code>toolzerhub/instagram-hashtag-keyword-scraper</code> — copy exactly as shown in Apify. Shared by everyone.</div>
+        <input type="text" id="apifyActor" placeholder="username/actor-name">
+      </div>
+      <div class="field-group">
+        <label>Input template (JSON)</label>
+        <div class="desc">Use <code>{{keyword}}</code> and <code>{{limit}}</code> — they get replaced with your search each time. Match the field names your chosen actor expects (check its API tab).</div>
+        <textarea id="apifyTemplate" rows="6">{
+  "query": "{{keyword}}",
+  "maxPages": 2
+}</textarea>
+      </div>
+      <div class="field-group">
+        <label>Field mapping (JSON)</label>
+        <div class="desc">Each Apify actor names its fields differently. Dot-paths work (e.g. <code>user.username</code>). You can also BUILD a value from a raw field using <code>{fieldname}</code> — e.g. <code>https://www.instagram.com/reel/{code}/</code> turns a raw shortcode field into a real link. <b>"video"</b> must point to the reel's <code>.mp4</code> link so AI can watch it. Use "Show raw data" on any Instagram card after a search to see the real field names and adjust this.</div>
+        <textarea id="apifyMapping" rows="9">{
+  "url": "https://www.instagram.com/reel/{code}/",
+  "caption": "caption",
+  "creator": "user.username",
+  "thumbnail": "thumbnail_url",
+  "video": "video_url",
+  "followers": "user.follower_count",
+  "views": "play_count",
+  "likes": "like_count",
+  "comments": "comment_count",
+  "shares": "share_count"
+}</textarea>
+      </div>
+    </div>
+
+    <div class="section-label admin-only">AI ranking (Google Gemini)</div>
+    <div class="helptext admin-only">
+      Lets the tool watch each video and score Production quality, Hook (first 3–5 sec), Message / USP clarity and Product quality.
+      Get a key at <a href="https://aistudio.google.com/" target="_blank">aistudio.google.com</a> → <b>Get API key → Create API key</b> →
+      click <b>Copy key</b> and paste it below. Don't share screenshots of the key.
+    </div>
+    <div class="field-group admin-only">
+      <label>Gemini API key <span class="key-state" id="gemState"></span></label>
+      <input type="password" id="geminiKey" placeholder="Paste your Gemini key" autocomplete="off">
+      <div class="desc" id="gemModel" style="margin-top:6px"></div>
+    </div>
+    <div class="field-group admin-only">
+      <label>Team scoring notes for AI</label>
+      <div class="desc">Added to every AI review. Write how YOUR team scores, especially where the AI disagrees with manual ranks. Example: "Production 5 only for tripod shots with clear voice; normal factory phone videos are 3." Shared by everyone.</div>
+      <textarea id="aiGuide" rows="6" placeholder="e.g. Production quality: give 5 only when the video is shot on a tripod or gimbal, well lit and with a clear voiceover. A handheld factory video with machine noise is a 3, even if sharp."></textarea>
+    </div>
+
+    <div class="modal-actions">
+      <button class="close-btn" id="closeSettings">Close without saving</button>
+      <div class="right">
+        <button class="save-btn admin-only" id="saveSettings">Save connections</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- same-origin Netlify Functions bridge ----------
+// API credentials are only configured in Netlify and never sent to this page.
+function gs(fn, ...args){
+  return fetch('/api', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({fn, args})
+  }).then(async response=>{
+    let data;
+    try{ data = await response.json(); }
+    catch(e){ throw new Error('The server returned an invalid response (HTTP ' + response.status + ').'); }
+    if(!response.ok) throw new Error(data.error || 'Request failed (HTTP ' + response.status + ').');
+    return data.result;
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function setLoading(t){ ['loadingText','moreText'].forEach(id=>{ const el = document.getElementById(id); if(el) el.textContent = t; }); }
+
+async function scoreVideo(item){
+  const jobId = crypto.randomUUID();
+  const response = await fetch('/.netlify/functions/ai-score-background', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({jobId, item})
+  });
+  if(!response.ok){
+    const message = await response.text();
+    throw new Error(message || 'Could not start AI scoring (HTTP ' + response.status + ').');
+  }
+  const deadline = Date.now() + 13 * 60 * 1000;
+  while(Date.now() < deadline){
+    await sleep(2500);
+    const job = await gs('aiScoreStatus', jobId);
+    if(job.status === 'done') return job.result;
+    if(job.status === 'error') throw new Error(job.error || 'AI scoring failed.');
+    if(job.status === 'expired') throw new Error('AI scoring took too long. Please try again.');
+  }
+  throw new Error('AI scoring took too long. Please try again.');
+}
+
+let status = { hasYt:false, hasIg:false, hasGemini:false, isAdmin:false };
+const modal = document.getElementById('settingsModal');
+
+function setKeyState(id, on){
+  const el = document.getElementById(id);
+  el.textContent = on ? '✓ Your key is saved' : 'Not added yet';
+  el.className = 'key-state' + (on ? ' on' : '');
+}
+
+function populateSettingsForm(){
+  const admin = !!status.isAdmin;
+  const hasYt = !!status.hasYt;
+  const hasIg = !!status.hasIgToken;
+  const hasGem = !!status.hasGemini;
+  const yt = document.getElementById('ytKey'), ap = document.getElementById('apifyToken'), gm = document.getElementById('geminiKey');
+  yt.value = ''; ap.value = ''; gm.value = '';
+  yt.placeholder = hasYt ? 'Saved. Leave blank to keep the current key' : 'AIza...';
+  ap.placeholder = hasIg ? 'Saved. Leave blank to keep the current token' : 'apify_api_...';
+  gm.placeholder = hasGem ? 'Saved. Leave blank to keep the current key' : 'Paste your Gemini key';
+  setKeyState('ytState', hasYt);
+  setKeyState('igState', hasIg);
+  setKeyState('gemState', hasGem);
+  document.getElementById('gemModel').textContent = status.geminiModel ? 'Model: ' + status.geminiModel : '';
+  document.getElementById('apifyActor').value = status.apifyActor || '';
+  if(status.apifyTemplate) document.getElementById('apifyTemplate').value = status.apifyTemplate;
+  if(status.apifyMapping) document.getElementById('apifyMapping').value = status.apifyMapping;
+  document.getElementById('aiGuide').value = status.aiGuide || '';
+  document.querySelectorAll('.admin-only').forEach(el => el.style.display = admin ? '' : 'none');
+  document.querySelectorAll('.user-only').forEach(el => el.style.display = admin ? 'none' : '');
+  document.getElementById('saveSettings').disabled = false;
+  document.getElementById('adminNote').textContent = admin
+    ? "You're the owner of this tool. Configure the shared keys below. Anyone who can access the public link can use them, and searches consume your API quota and credits."
+    : "The owner manages the shared connections. Your searches use the owner's API keys and consume the owner's quota and credits.";
+}
+document.getElementById('openSettings').onclick = async () => { await statusReady; populateSettingsForm(); modal.classList.add('show'); };
+document.getElementById('closeSettings').onclick = () => modal.classList.remove('show');
+modal.addEventListener('click', e => { if(e.target === modal) modal.classList.remove('show'); });
+document.getElementById('saveSettings').onclick = async () => {
+  const btn = document.getElementById('saveSettings');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    status = await gs('saveSettings', {
+      yt: document.getElementById('ytKey').value.trim(),
+      apifyToken: document.getElementById('apifyToken').value.trim(),
+      gemini: document.getElementById('geminiKey').value.trim(),
+      apifyActor: document.getElementById('apifyActor').value.trim(),
+      apifyTemplate: document.getElementById('apifyTemplate').value,
+      apifyMapping: document.getElementById('apifyMapping').value,
+      aiGuide: document.getElementById('aiGuide').value
+    });
+    modal.classList.remove('show');
+    refreshConnStatus();
+    updateAiBar();
+  }catch(e){
+    alert('Connections not saved: ' + e.message);
+  }finally{
+    btn.disabled = false; btn.textContent = 'Save connections';
+  }
+};
+function refreshConnStatus(){
+  const el = document.getElementById('connStatus');
+  const hasYt = !!status.hasYt;
+  const hasIg = !!status.hasIg;
+  const ai = status.hasGemini ? ' AI ranking on.' : ' AI ranking off (owner must configure Gemini).';
+  if(hasYt && hasIg){ el.textContent = 'YouTube + Instagram connected.' + ai; el.className='status ok'; }
+  else if(hasYt){ el.textContent = 'YouTube connected. Instagram not set up yet.' + ai; el.className='status warn'; }
+  else if(hasIg){ el.textContent = 'Instagram connected. YouTube not set up yet.' + ai; el.className='status warn'; }
+  else { el.textContent = status.isAdmin
+    ? 'No connections set up yet. Open Connections and add the shared API keys.'
+    : 'No shared connections set up yet. Ask the app owner to configure the API keys.';
+    el.className='status warn'; }
+  const pill = document.getElementById('connPill');
+  if(pill){
+    const base = (hasYt && hasIg) ? 'Live · YT + IG' : (hasYt||hasIg) ? 'Partly connected' : 'Not connected';
+    pill.textContent = base + ((hasYt||hasIg) && status.hasGemini ? ' + AI' : '');
+    pill.className = 'conn-pill' + ((hasYt && hasIg && status.hasGemini) ? '' : ' warn');
+  }
+}
+const statusReady = gs('getStatus')
+  .then(s => { status = s; refreshConnStatus(); })
+  .catch(e => {
+    const el = document.getElementById('connStatus');
+    el.textContent = 'Could not reach the server: ' + e.message; el.className = 'status warn';
+  });
+
+// ---------- helpers ----------
+function getPath(obj, path){
+  if(!path) return undefined;
+  return path.split('.').reduce((o,k)=> (o && o[k]!==undefined) ? o[k] : undefined, obj);
+}
+// Supports plain dot-paths ("like_count") AND templates with {field.path}
+// placeholders ("https://www.instagram.com/reel/{code}/") so a mapping value
+// can be BUILT from a raw field (like a shortcode) rather than just copied.
+function resolveField(obj, template){
+  if(!template) return undefined;
+  if(template.indexOf('{')===-1) return getPath(obj, template);
+  let missing = false;
+  const out = template.replace(/\{([^}]+)\}/g, (_, path)=>{
+    const v = getPath(obj, path);
+    if(v===undefined) missing = true;
+    return v===undefined ? '' : v;
+  });
+  return missing ? undefined : out;
+}
+function fmtNum(n){
+  if(n===undefined || n===null || isNaN(n)) return '—';
+  n = Number(n);
+  if(n >= 1000000) return (n/1000000).toFixed(1)+'M';
+  if(n >= 1000) return (n/1000).toFixed(1)+'K';
+  return String(n);
+}
+function esc(s){
+  if(s===undefined||s===null) return '';
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ---------- creator country ----------
+// Confirmed = YouTube channel's declared country is IN.
+// Likely    = no declared country, but the caption/title/creator name has
+//             Indian signals (Devanagari/other Indic script, ₹, Hindi words, Indian places).
+// Unknown   = nothing to go on (most Instagram results land here or in Likely).
+const INDIC_SCRIPT = /[\u0900-\u0DFF]/; // Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam, Sinhala
+const INDIA_WORDS = /(\bindia\b|\bindian\b|\bbharat\b|\bhindi\b|₹|\brs\.?\s?\d|\blakh\b|\bcrore\b|\bdelhi\b|\bmumbai\b|\bbangalore\b|\bbengaluru\b|\bkolkata\b|\bchennai\b|\bhyderabad\b|\bpune\b|\bahmedabad\b|\bsurat\b|\bjaipur\b|\blucknow\b|\bludhiana\b|\bkanpur\b|\bindore\b|\brajkot\b|\bcoimbatore\b|\bpunjab\b|\bgujarat\b|\bbihar\b|\bkaise\b|\bkya\b|\bhai\b|\bbhai\b|\bwala\b|\bwale\b|\bindiamart\b)/i;
+// ---------- video type ----------
+// Reads the title, description/caption, channel name and (for Instagram) any
+// partnership fields the scraper returns. It does NOT watch the video itself.
+//   brand      = the manufacturer/brand posting its own video
+//   collab     = influencer/creator video featuring a seller or brand (seller shoot)
+//   influencer = creator's own content with no seller/brand signal
+//   unclear    = not enough text to decide
+const TYPE_LABELS = { brand:'Brand / Manufacturer', collab:'Seller collab', influencer:'Influencer', unclear:'Unclear' };
+const COMPANY_NAME = /\b(pvt|private|ltd|limited|llp|inc|industries|industry|enterprises?|engineering|engineers|machiner(y|ies)|machines?|manufactur\w*|exports?|exporters?|impex|corporation|corp|traders?|trading|technolog(y|ies)|solutions|systems|automation|equipments?|udyog|agro|overseas|international|co\.)(\b|$)/i;
+const BRAND_FIRST_PERSON = /(\bwe (are|manufacture|make|supply|deal in|provide|export)\b|\bour (company|factory|plant|unit|products?|machines?|range|brand)\b|\bmanufacturer (and|&) (supplier|exporter)\b|\bcontact us\b|\bcall us\b|\bwhatsapp us\b|\bvisit our\b|\bhum (banate|bechte)\b|\bhamari (company|factory)\b)/i;
+const COLLAB_TEXT = /(#ad\b|#sponsored|#collab\w*|#paidpartnership|\bpaid partnership\b|\bsponsored\b|\bin collab(oration)? with\b|\bcollab(oration)?\b|\bpartnered with\b|\bfactory (visit|tour)\b|\bvisited\b|\bseller (details|contact|number)\b|\bsupplier (details|contact|number)\b|\bcontact (details|number) (below|in (the )?(description|bio|comments))\b|\bmachine (kaha|kahan) se\b|\bkaha se (le|khareed)\b)/i;
+const COMPANY_IN_TEXT = /\b(pvt\.?\s?ltd|private limited|industries|enterprises|llp)\b/i;
+const PHONE = /(\+91[\s-]?)?\b[6-9]\d{4}[\s-]?\d{5}\b/;
+const CREATOR_TEXT = /(business idea|how to start|start(ing)? (a |your )?business|\bearn\w*|\bprofit\b|\bincome\b|\bkaise\b|\bkamai|\bvlog|\breview\b|\bunboxing\b|\bsubscribe\b|follow for more|\bmy (channel|video)\b|\bpart \d+\b|\bstartup\b|small business|\btips\b|\bshorts?\b|#viral|#trending)/i;
+
+function classifyVideo(item){
+  const r = item.raw || {};
+  const desc = (r.snippet && r.snippet.description) || '';
+  const text = [item.title, desc].filter(Boolean).join(' ');
+  const creator = item.creator || '';
+  const igPartner = !!(r.is_paid_partnership || r.isPaidPartnership ||
+    (Array.isArray(r.sponsor_tags) && r.sponsor_tags.length) ||
+    (Array.isArray(r.coauthor_producers) && r.coauthor_producers.length) ||
+    (Array.isArray(r.coauthorProducers) && r.coauthorProducers.length));
+
+  if(COMPANY_NAME.test(creator)) return { type:'brand', reason:'Channel/account name looks like a company' };
+  if(BRAND_FIRST_PERSON.test(text)) return { type:'brand', reason:'Caption talks as the company ("we manufacture", "our factory", "contact us")' };
+  if(igPartner) return { type:'collab', reason:'Instagram marks it as a paid partnership / collab post' };
+  if(COLLAB_TEXT.test(text)) return { type:'collab', reason:'Caption mentions a collab, sponsor, factory visit or seller details' };
+  if(COMPANY_IN_TEXT.test(text)) return { type:'collab', reason:'Creator is a person but the caption names a company' };
+  if(PHONE.test(text)) return { type:'collab', reason:'Creator is a person but the caption has a seller phone number' };
+  if(CREATOR_TEXT.test(text)) return { type:'influencer', reason:'Creator-style content with no seller or brand details' };
+  if(!text.trim()) return { type:'unclear', reason:'No title or caption to read' };
+  return { type:'unclear', reason:'No clear brand, collab or creator signals in the text' };
+}
+function effectiveType(i){ return i.userType || i.suggestedType || 'unclear'; }
+
+// Extra Indian signals: more cities/states, Hinglish words, Indian business words,
+// Indian phone numbers and .in websites.
+const INDIA_MORE = /(\b(noida|gurgaon|gurugram|ghaziabad|faridabad|meerut|agra|varanasi|prayagraj|allahabad|patna|ranchi|bhopal|nagpur|nashik|thane|vadodara|baroda|bhavnagar|jamnagar|morbi|vapi|ankleshwar|amritsar|jalandhar|chandigarh|dehradun|haridwar|jodhpur|udaipur|kota|bikaner|ajmer|raipur|bhubaneswar|cuttack|guwahati|siliguri|vizag|visakhapatnam|vijayawada|madurai|tiruppur|salem|erode|kochi|cochin|trivandrum|kozhikode|mysore|mysuru|hubli|belgaum|mangalore|goa|kerala|karnataka|maharashtra|rajasthan|haryana|uttar pradesh|madhya pradesh|odisha|telangana|andhra|tamil nadu|tamilnadu|jharkhand|chhattisgarh|uttarakhand|assam|ncr)\b|\b(aur|bhi|kaise|kaisa|kare|karein|karo|kijiye|dekho|dekhiye|sabse|sasta|bilkul|jankari|jaankari|bhaiya|ji|apna|apni|hamara|hamari|humare|aapka|aapke|wala|wali|kitna|kitne|kahan|kaha|yahan|naya|nayi|mein|chahiye|milega|milegi|dukan|vyapar|kamai|paisa|rupaye|rupees|rupee)\b|\b(gst|pvt\.?\s?ltd|private limited|msme|udyam|make in india|madeinindia|desi|swadeshi|atmanirbhar)\b|\+91|\b[6-9]\d{9}\b|\b[6-9]\d{4}[\s-]\d{5}\b|\.in\b|\.co\.in\b)/i;
+
+// Every text field that can show where a creator is from. Instagram reels carry no
+// country, so the creator's name, bio, location tag and hashtags are read too.
+function indiaText(item){
+  const r = item.raw || {};
+  const pick = paths => paths.map(p=>getPath(r, p)).filter(v=>typeof v === 'string');
+  return [item.title, item.creator,
+    ...pick(['snippet.description','snippet.channelTitle','snippet.tags',
+      'user.full_name','user.biography','user.username','owner.full_name','owner.biography','owner.username',
+      '_profile.fullName','_profile.biography','location.name','location.city','location.address','location_name','locationName','ownerFullName',
+      'full_name','fullName','biography','city_name','address']),
+    ...(Array.isArray(r.hashtags) ? r.hashtags : []),
+    ...(r.snippet && Array.isArray(r.snippet.tags) ? r.snippet.tags : [])
+  ].filter(Boolean).join(' ');
+}
+
+function indiaStatus(item){
+  if(item.country){ return item.country.toUpperCase()==='IN' ? 'confirmed' : 'other'; }
+  const text = indiaText(item);
+  if(INDIC_SCRIPT.test(text) || INDIA_WORDS.test(text) || INDIA_MORE.test(text)) return 'likely';
+  return 'unknown';
+}
+
+// ---------- YouTube (runs on server) ----------
+async function searchYouTube(query, limit, pageToken){
+  if(!status.hasYt) return { items: [], error: null, skipped: true };
+  try{
+    const res = await gs('ytSearch', query, Number(limit), indiaOnlyOn(), pageToken || '');
+    return { items: res.items || [], error: null, nextPageToken: res.nextPageToken || '' };
+  }catch(e){
+    return { items: [], error: 'YouTube: ' + e.message };
+  }
+}
+
+// ---------- reel video link ----------
+// Uses the "video" field mapping first. If that is missing or wrong, it tries the
+// field names Apify actors usually use, then any link in the data with ".mp4" in it.
+const VIDEO_PATHS = ['video_url','videoUrl','video_versions.0.url','videoVersions.0.url','video.url',
+  'videoUrlHd','video_hd_url','media.video_url','media.video_versions.0.url','downloadUrl','download_url'];
+function isVideoLink(v){ return typeof v === 'string' && /^https?:\/\//i.test(v) && !/\.(jpe?g|png|webp|heic)(\?|$)/i.test(v); }
+function findVideoUrl(d, mapped){
+  const m = mapped ? resolveField(d, mapped) : undefined;
+  if(isVideoLink(m)) return m;
+  for(const p of VIDEO_PATHS){ const v = getPath(d, p); if(isVideoLink(v)) return v; }
+  let found = '';
+  (function scan(o, depth){
+    if(found || !o || typeof o !== 'object' || depth > 4) return;
+    for(const k of Object.keys(o)){
+      const v = o[k];
+      if(typeof v === 'string' && /^https?:\/\/.*\.mp4(\?|$)/i.test(v)){ found = v; return; }
+      if(v && typeof v === 'object') scan(v, depth + 1);
+      if(found) return;
+    }
+  })(d, 0);
+  return found || '';
+}
+
+// Creator follower count: "followers" mapping first, then the usual Apify field names.
+const FOLLOWER_PATHS = ['user.follower_count','owner.follower_count','user.followers_count','owner.followers_count',
+  'user.edge_followed_by.count','owner.edge_followed_by.count','ownerFollowersCount','followersCount','followers_count','followers'];
+function findFollowers(d, mapped){
+  const m = mapped ? toNum(getPath(d, mapped)) : null;
+  if(m !== null) return m;
+  for(const p of FOLLOWER_PATHS){ const v = toNum(getPath(d, p)); if(v !== null) return v; }
+  return undefined;
+}
+
+// ---------- Instagram via Apify (runs on server, polled) ----------
+const APIFY_DONE = ['SUCCEEDED','FAILED','ABORTED','TIMED-OUT'];
+// Instagram search terms for an MCAT, e.g. "Bar Bending Machine" →
+//   1. "bar bending machine"            (as typed)
+//   2. "barbendingmachine"              (hashtag style, catches #barbendingmachine)
+//   3. "industrial bar bending machine" (product-related prefix or suffix)
+// Each term is one Apify run. Set IG_MAX_VARIANTS = 2 to drop the 3rd term and save Apify credit.
+const IG_MAX_VARIANTS = 3;
+var igLastStats = null;
+// Machines and plants get an "industrial" prefix; MCATs that already say industrial/commercial,
+// and all other products, get a "manufacturer" suffix (how Indian B2B sellers tag their reels).
+const IG_MACHINE_WORDS = /\b(machine|machines|machinery|equipment|equipments|plant|unit|press|crusher|mixer|grinder|cutter|extruder|boiler|compressor|generator|conveyor|pump|motor|furnace|oven)\b/;
+function igRelatedTerm(clean){
+  if(/\b(industrial|commercial)\b/.test(clean)) return clean + ' manufacturer';
+  if(IG_MACHINE_WORDS.test(clean)) return 'industrial ' + clean;
+  return clean + ' manufacturer';
+}
+function igQueryVariants(mcat){
+  const clean = String(mcat || '').toLowerCase().replace(/[^a-z0-9ऀ-෿ ]+/g,' ').replace(/\s+/g,' ').trim();
+  if(!clean) return [];
+  const out = [clean];
+  if(clean.includes(' ')) out.push(clean.replace(/ /g,''));   // hashtag style
+  out.push(igRelatedTerm(clean));                             // product-related
+  return Array.from(new Set(out)).slice(0, IG_MAX_VARIANTS);
+}
+
+async function searchInstagram(query, limit){
+  if(!status.hasIg) return { items: [], error: null, skipped: true };
+  try{
+    let mapping;
+    try{ mapping = JSON.parse(status.apifyMapping); }
+    catch(e){ throw new Error('Field mapping is not valid JSON. Check it in Connections'); }
+
+    // Instagram keyword search only finds reels whose caption closely matches the
+    // words searched, so we search several variations of the MCAT at the same
+    // time and merge the results (duplicates removed).
+    const variants = igQueryVariants(query);
+    const t0 = Date.now();
+    const runOne = async q => {
+      const run = await gs('igStart', q, Number(limit));
+      let st = 'READY';
+      while(!APIFY_DONE.includes(st)){
+        await sleep(4000);
+        st = (await gs('igPoll', run.runId)).status;
+        if(Date.now() - t0 > 5*60*1000) throw new Error('Instagram search is taking over 5 minutes. Check the run in your Apify console');
+      }
+      if(st !== 'SUCCEEDED') throw new Error(`Apify run for "${q}" ended with status ${st}`);
+      const rows = await gs('igItems', run.datasetId);
+      return Array.isArray(rows) ? rows : [];
+    };
+    const ticker = setInterval(()=> setLoading(`Searching Instagram for ${variants.length} variations: ${variants.map(v=>'"'+v+'"').join(', ')} (${Math.round((Date.now()-t0)/1000)}s)`), 1000);
+    let results;
+    try{ results = await Promise.allSettled(variants.map(runOne)); }
+    finally{ clearInterval(ticker); }
+    const ok = results.filter(r=>r.status==='fulfilled');
+    if(!ok.length) throw new Error(results[0].reason ? results[0].reason.message : 'Instagram search failed');
+    const data = [].concat(...ok.map(r=>r.value));
+    if(data.length===0) throw new Error('Apify ran fine but returned 0 results for this search. Try a broader keyword');
+
+    const items = data.map(d=>({
+      platform: 'ig',
+      url: resolveField(d, mapping.url),
+      title: resolveField(d, mapping.caption),
+      creator: resolveField(d, mapping.creator),
+      thumbnail: resolveField(d, mapping.thumbnail),
+      videoUrl: findVideoUrl(d, mapping.video),   // .mp4 link, sent to Gemini for AI ranking
+      followers: findFollowers(d, mapping.followers),
+      views: toNum(getPath(d, mapping.views)) ?? undefined,
+      likes: toNum(getPath(d, mapping.likes)) ?? undefined,
+      comments: toNum(getPath(d, mapping.comments)) ?? undefined,
+      shares: toNum(getPath(d, mapping.shares)) ?? undefined,
+      raw: d
+    })).filter(i=>i.url).filter((i, idx, arr)=> arr.findIndex(x=>x.url===i.url) === idx);   // remove duplicates across variations
+    igLastStats = { variants, raw: data.length, unique: items.length };
+
+    if(items.length===0){
+      const sampleKeys = Object.keys(data[0]).join(', ');
+      throw new Error(`Apify returned ${data.length} result(s), but none matched your "url" mapping ("${mapping.url}"). Real fields are: ${sampleKeys}`);
+    }
+    const followerNote = await addIgFollowers(items, t0);
+    return { items, error: null, note: followerNote };
+  }catch(e){
+    return { items: [], error: 'Instagram: ' + e.message };
+  }
+}
+
+// Reel search actors do not return follower counts (Instagram keeps them on the
+// profile page). Look them up with Apify's Instagram Profile Scraper, only for
+// creators whose reels mention the MCAT (the rest are dropped anyway), and
+// attach the creator's full name and bio, which also helps the India check.
+async function addIgFollowers(items, t0){
+  const need = items.filter(i=>(i.followers===undefined || i.followers===null) && i.creator && matchesMcat(i, currentMcat));
+  const names = Array.from(new Set(need.map(i=>String(i.creator).replace(/^@/,'').toLowerCase())));
+  if(!names.length) return null;
+  try{
+    setLoading(`Getting follower counts for ${names.length} Instagram creators…`);
+    const start = await gs('igFollowersStart', names);
+    let profiles = start.found || {};
+    if(start.runId){
+      let st = 'READY';
+      const t1 = Date.now();
+      while(!APIFY_DONE.includes(st)){
+        await sleep(4000);
+        st = (await gs('igPoll', start.runId)).status;
+        setLoading(`Getting follower counts for ${names.length} Instagram creators… (${Math.round((Date.now()-t1)/1000)}s)`);
+        if(Date.now() - t1 > 4*60*1000) throw new Error('profile lookup took over 4 minutes');
+      }
+      if(st !== 'SUCCEEDED') throw new Error('profile lookup ended with status ' + st);
+      profiles = Object.assign(profiles, await gs('igFollowersResult', start.datasetId));
+    }
+    let got = 0;
+    items.forEach(i=>{
+      const p = profiles[String(i.creator || '').replace(/^@/,'').toLowerCase()];
+      if(!p) return;
+      i.followers = p.followers; got++;
+      i.raw = Object.assign({}, i.raw, { _profile: { fullName: p.fullName, biography: p.biography } });
+    });
+    const missed = names.filter(n=>!profiles[n]).length;
+    return missed ? `Instagram: follower count not found for ${missed} of ${names.length} creators (private, renamed or deleted accounts). Those reels show "Parameters missing".` : null;
+  }catch(e){
+    return `Instagram: could not get follower counts (${e.message}). Reels are shown, but cannot be ranked without followers.`;
+  }
+}
+
+// ---------- ranking (same logic as the Content Rank sheet) ----------
+// 1. Every parameter is turned into a % with its step table: a value gets the %
+//    of the highest step it reaches (like VLOOKUP with approximate match).
+// 2. Final score = sum of (parameter % x weight)  -> same as the sheet's SUMPRODUCT.
+// 3. If any parameter with a weight above 0% is missing, the score is
+//    "Parameters missing" (the sheet shows "-"). So a video gets its rank once
+//    Gemini has scored it and its stats are known.
+// 4. Rank: A >= 60%, B 35-59%, C 1-34%. Banned or off-topic (not this MCAT) = C.
+const SCORE_PARAMS = [
+  { key:'followers',  label:'Followers',          group:'Channel basics',  weight:0.10 },
+  { key:'production', label:'Production quality', group:'Content quality', weight:0.10, ai:'production_quality' },
+  { key:'hook',       label:'Hook strength',      group:'Content quality', weight:0.05, ai:'hook_strength' },
+  { key:'message',    label:'Message / USP',      group:'Content quality', weight:0.10, ai:'message_usp_clarity' },
+  { key:'product',    label:'Product quality',    group:'Content quality', weight:0.10, ai:'product_quality' },
+  { key:'views',      label:'Views',              group:'Content hygiene', weight:0.25 },
+  { key:'likes',      label:'Likes',              group:'Content hygiene', weight:0.00 },
+  { key:'comments',   label:'Comments',           group:'Content hygiene', weight:0.00 },
+  { key:'engagement', label:'Engagement %',       group:'Content hygiene', weight:0.30 }
+];
+// [minimum value, % given]
+const STEP_TABLES = {
+  followers:  [[1,0],[1000,20],[10000,40],[50000,60],[100000,80],[500000,100]],
+  views:      [[0,0],[1000,10],[5000,30],[30000,60],[70000,80],[100000,100]],
+  likes:      [[0,0],[10,10],[250,40],[1000,60],[2500,80],[10000,100]],
+  comments:   [[0,10],[10,40],[50,60],[100,80],[250,100]],
+  engagement: [[0,0],[0.5,20],[1.5,40],[3,60],[4,80],[5,100]],
+  ai:         [[1,20],[3,60],[5,100]]     // Gemini scores 1, 3 or 5
+};
+const RANK_A = 60, RANK_B = 35, RANK_C = 1;
+const IG_MAX_LIMIT = 100;   // Apify reel actors allow at most 100 reels per run
+const AI_CONCURRENCY = 3;     // videos the AI watches at the same time
+// Gemini free tier allows 15 requests a minute. The tool keeps under that and,
+// if Google still says "quota exceeded", waits the time Google asks and retries.
+// With billing turned on, this can be raised (e.g. 60 or more).
+const AI_MAX_PER_MINUTE = 14;
+const AI_MAX_RETRIES = 4;
+let aiCallTimes = [];
+let aiWaitNote = '';
+async function aiSlot(){
+  while(true){
+    const now = Date.now();
+    aiCallTimes = aiCallTimes.filter(t=>now - t < 60000);
+    if(aiCallTimes.length < AI_MAX_PER_MINUTE){ aiCallTimes.push(now); return; }
+    const wait = 60000 - (now - aiCallTimes[0]) + 250;
+    aiWaitNote = `Gemini free limit is ${AI_MAX_PER_MINUTE + 1} videos a minute, so the next one starts in ${Math.ceil(wait/1000)}s.`;
+    updateAiBar();
+    await sleep(wait);
+    aiWaitNote = '';
+  }
+}
+function quotaRetrySeconds(msg){
+  if(!/quota|429|rate.?limit|resource.?exhausted/i.test(msg)) return null;
+  if(/per.?day|PerDay|daily/i.test(msg)) return -1;            // daily limit: retrying today won't help
+  const m = msg.match(/retry in ([\d.]+)s/i);
+  return m ? Math.ceil(Number(m[1])) + 2 : 60;
+}
+
+function toNum(v){
+  if(v === undefined || v === null || v === '') return null;
+  const n = Number(v);
+  return isNaN(n) ? null : n;
+}
+// AI scores are only 1, 3 or 5 (sheet: 1 = 20%, 3 = 60%, 5 = 100%)
+function snapAiScores(a){
+  if(!a) return a;
+  SCORE_PARAMS.filter(p=>p.ai).forEach(p=>{
+    const n = Number(a[p.ai]);
+    if(!isNaN(n)) a[p.ai] = n <= 2 ? 1 : n >= 4 ? 5 : 3;
+  });
+  return a;
+}
+function stepPct(steps, v){
+  if(v === null || v === undefined || isNaN(v)) return null;
+  let pct = 0;
+  steps.forEach(([min, p])=>{ if(v >= min) pct = p; });
+  return pct;
+}
+// Engagement % = (likes + comments) / views x 100
+function engagementPct(item){
+  const views = toNum(item.views), likes = toNum(item.likes), comments = toNum(item.comments);
+  if(!views || (likes === null && comments === null)) return null;
+  return ((likes || 0) + (comments || 0)) / views * 100;
+}
+function rankFor(score){
+  if(score === null || score === undefined || isNaN(score)) return '—';
+  return score >= RANK_A ? 'A' : score >= RANK_B ? 'B' : score >= RANK_C ? 'C' : '—';
+}
+function scoreBreakdown(i){
+  const raw = {
+    followers: toNum(i.followers), views: toNum(i.views), likes: toNum(i.likes),
+    comments: toNum(i.comments), engagement: engagementPct(i)
+  };
+  const rows = SCORE_PARAMS.map(p=>{
+    const value = p.ai ? (i.team ? toNum(i.team[p.ai]) : (i.ai ? toNum(i.ai[p.ai]) : null)) : raw[p.key];
+    const pct = stepPct(p.ai ? STEP_TABLES.ai : STEP_TABLES[p.key], value);
+    return { key:p.key, label:p.label, ai:!!p.ai, weight:p.weight, value, pct, points: pct === null ? null : pct * p.weight };
+  });
+  const missing = rows.filter(r=>r.weight > 0 && r.pct === null).map(r=>r.label);
+  const score = missing.length ? null : rows.reduce((s, r)=>s + (r.points || 0), 0);
+  return { rows, missing, score };
+}
+function assignSuggestedRanks(items){
+  items.forEach(i=>{
+    const b = scoreBreakdown(i);
+    i.breakdown = b;
+    i.finalScore = b.score === null ? null : Math.round(b.score);
+    i.flag = '';
+    if(i.ai && i.ai.banned_category === 'yes'){ i.suggestedRank = 'C'; i.flag = 'Banned'; return; }
+    if(i.ai && i.ai.mcat_match === 'no'){ i.suggestedRank = 'C'; i.flag = 'Off-topic'; return; }
+    i.suggestedRank = rankFor(i.finalScore);
+  });
+}
+
+// Breakdown table on each card (opened ones stay open while ranks update)
+const openBreakdowns = new Set();
+function fmtParam(r){
+  if(r.value === null || r.value === undefined) return '—';
+  if(r.ai) return r.value + '/5';
+  if(r.key === 'engagement') return r.value.toFixed(2) + '%';
+  return fmtNum(r.value);
+}
+function breakdownBlock(i){
+  const b = i.breakdown;
+  if(!b) return '';
+  const open = openBreakdowns.has(i.url);
+  const head = i.finalScore !== null
+    ? `<b>Score ${i.finalScore}%</b>`
+    : `<b>Missing:</b> ${esc(b.missing.join(', '))}`;
+  const rows = b.rows.map(r=>`<tr${r.weight ? '' : ' class="bd-zero"'}><td>${r.label}</td><td>${fmtParam(r)}</td><td>${r.pct === null ? '—' : r.pct + '%'}</td><td>${Math.round(r.weight * 100)}%</td><td>${r.points === null ? '—' : r.points.toFixed(1)}</td></tr>`).join('');
+  return `<div class="bd-head">${head}<button class="bd-toggle" data-url="${esc(i.url)}">${open ? 'Hide' : 'Show'} breakdown</button></div>
+    <table class="bd-table" style="display:${open ? 'table' : 'none'}">
+      <tr><th>Parameter</th><th>Value</th><th>Score</th><th>Wt</th><th>Pts</th></tr>${rows}
+      <tr class="bd-total"><td colspan="4">Final score</td><td>${i.finalScore === null ? '—' : i.finalScore + '%'}</td></tr>
+    </table>`;
+}
+
+// "How the rank is calculated" panel, built from the same tables the code uses
+function renderRankHelp(){
+  const el = document.getElementById('rankHelpBody');
+  if(!el) return;
+  const fmtStep = (k, min) => k === 'engagement' ? min + '%' : (k === 'ai' ? String(min) : min.toLocaleString('en-IN'));
+  const weights = SCORE_PARAMS.map(p=>`<tr><td>${p.group}</td><td>${p.label}${p.ai ? ' (AI)' : ''}</td><td>${Math.round(p.weight * 100)}%</td></tr>`).join('');
+  const tables = Object.keys(STEP_TABLES).map(k=>{
+    const name = k === 'ai' ? 'AI scores (production, hook, message, product)' : SCORE_PARAMS.find(p=>p.key === k).label;
+    return `<div class="rh-step"><b>${name}</b>${STEP_TABLES[k].map(([m, p])=>`<span>${fmtStep(k, m)}+ → ${p}%</span>`).join('')}</div>`;
+  }).join('');
+  el.innerHTML = `<div class="rh-grid">
+    <div><h4>1. Weightage</h4><table class="rh-table"><tr><th>Group</th><th>Parameter</th><th>Weight</th></tr>${weights}</table></div>
+    <div><h4>2. Value → score %</h4>${tables}</div>
+    <div><h4>3. Rank</h4><table class="rh-table">
+      <tr><th>Final score</th><th>Rank</th></tr>
+      <tr><td>60% and above</td><td>A</td></tr><tr><td>35% – 59%</td><td>B</td></tr>
+      <tr><td>1% – 34%</td><td>C</td></tr><tr><td>Any weighted value missing</td><td>— (Parameters missing)</td></tr></table>
+      <p class="rh-note">Final score = sum of (score % × weight). Engagement % = (likes + comments) ÷ views × 100. Banned or off-topic videos are always C.</p></div>
+  </div>`;
+}
+
+// ---------- AI ranking (Gemini watches each video, on the server) ----------
+// Order: YouTube first, then Instagram; inside each, highest engagement first.
+let ai = { running:false, stop:false, done:0, total:0, search:0 };
+
+function needsAi(i){ return !i.ai && !i.aiError && !i.aiBusy; }
+
+async function runAiRanking(){
+  if(!status.hasGemini) { updateAiBar(); return; }
+  if(ai.running && ai.search === searchId) return;
+  const mySearch = searchId;
+  const byEng = (a,b)=>(engagementPct(b)||0)-(engagementPct(a)||0);
+  const queue = [
+    ...currentItems.filter(i=>i.platform==='yt' && needsAi(i)).sort(byEng),
+    ...currentItems.filter(i=>i.platform==='ig' && needsAi(i)).sort(byEng)
+  ];
+  if(!queue.length){ updateAiBar(); return; }
+
+  const run = ai = { running:true, stop:false, done:0, total:queue.length, search:mySearch };
+  updateAiBar();
+
+  async function worker(){
+    while(queue.length && !run.stop && mySearch === searchId){
+      const i = queue.shift();
+      i.aiBusy = true;
+      render();
+      for(let attempt = 0; ; attempt++){
+        await aiSlot();
+        try{
+          i.ai = snapAiScores(await scoreVideo({
+            platform: i.platform, url: i.url, title: i.title || '',
+            videoUrl: i.videoUrl || '', mcat: currentMcat
+          }));
+          break;
+        }catch(e){
+          const busy = /503|overloaded|high demand|UNAVAILABLE/i.test(e.message);
+          const wait = busy ? 20 * (attempt + 1) : quotaRetrySeconds(e.message);
+          if(wait === -1){ i.aiError = 'Gemini daily free limit reached. Try again tomorrow, or turn on billing for this key.'; break; }
+          if(wait === null || attempt >= AI_MAX_RETRIES || run.stop || mySearch !== searchId){ i.aiError = e.message; break; }
+          aiWaitNote = busy
+            ? `Gemini is busy right now (Google's side). Waiting ${wait}s, then trying again automatically.`
+            : `Gemini free limit reached for this minute. Waiting ${wait}s, then continuing automatically.`;
+          updateAiBar();
+          await sleep(wait * 1000);
+          aiWaitNote = '';
+        }
+      }
+      i.aiBusy = false;
+      if(mySearch !== searchId) return;   // user started a new search
+      run.done++;
+      assignSuggestedRanks(currentItems);
+      render();
+    }
+  }
+  await Promise.all(Array.from({length: AI_CONCURRENCY}, worker));
+  run.running = false;
+  if(mySearch === searchId){
+    assignSuggestedRanks(currentItems); render();
+    // videos added by "load more" while this run was busy
+    if(!run.stop && autoAiOn() && currentItems.some(needsAi)) runAiRanking();
+  }
+}
+
+function updateAiBar(){
+  const bar = document.getElementById('aiBar');
+  if(!bar) return;
+  if(!currentItems.length){ bar.innerHTML = ''; return; }
+  if(!status.hasGemini){
+    bar.innerHTML = `<div class="ai-bar off"><span>AI ranking is off, so ranks use engagement only. The app owner must add a Gemini API key in <b>Connections</b> to rank on production, hook, message and product quality.</span></div>`;
+    return;
+  }
+  const scored = currentItems.filter(i=>i.ai).length;
+  const failed = currentItems.filter(i=>i.aiError).length;
+  const waiting = currentItems.filter(i=>!i.ai && !i.aiError).length;
+  if(ai.running && ai.search === searchId){
+    bar.innerHTML = `<div class="ai-bar"><div class="spinner"></div>
+      <span>AI is watching videos: <b>${ai.done} of ${ai.total}</b> done (YouTube first, then Instagram). Ranks update as each one finishes.${aiWaitNote ? `<br><small>⏳ ${esc(aiWaitNote)}</small>` : ''}</span>
+      <button class="link-btn" id="aiStop" ${ai.stop?'disabled':''}>${ai.stop?'Stopping…':'Stop'}</button></div>`;
+    document.getElementById('aiStop').onclick = ()=>{ ai.stop = true; updateAiBar(); };
+    return;
+  }
+  let msg = `AI-ranked <b>${scored}</b> of ${currentItems.length} videos.`;
+  if(failed) msg += ` ${failed} could not be scored (the reason is on each card).`;
+  const reviewed = currentItems.filter(i=>i.team).length;
+  if(reviewed) msg += ` ${reviewed} reviewed by the team.`;
+  if(teachAccuracy && teachAccuracy.all) msg += ` <b>AI matches the team ${teachAccuracy.all.pct}%</b> of the time (${teachAccuracy.all.videos} videos reviewed${teachAccuracy.last7 ? `, last 7 days ${teachAccuracy.last7.pct}%` : ''}).`;
+  const btn = (waiting || failed) ? `<button class="export-btn" id="aiGo">🤖 AI-rank ${waiting + failed} more</button>` : '';
+  bar.innerHTML = `<div class="ai-bar"><span>${msg}</span>${btn}</div>`;
+  const go = document.getElementById('aiGo');
+  if(go) go.onclick = ()=>{ currentItems.forEach(i=>{ i.aiError = null; }); runAiRanking(); };
+}
+
+// ---------- Teach the AI: correct a card's AI scores ----------
+const FIX_KEYS = [['production_quality','Production'],['hook_strength','Hook'],['message_usp_clarity','Message / USP'],['product_quality','Product']];
+const fixOpen = new Set();      // urls whose panel is open
+const fixDraft = {};            // url -> {scores, reason}
+function fixPanel(item){
+  if(!fixOpen.has(item.url)){
+    return `<button class="fix-btn" data-fix-open="${esc(item.url)}">${item.team ? '✏️ Edit correction' : '✏️ Correct AI score'}</button>`;
+  }
+  const a = item.ai, d = fixDraft[item.url];
+  const lines = FIX_KEYS.map(([k, label]) => `<div class="fix-line">${label}<div class="seg">${[1,3,5].map(v =>
+    `<button type="button" class="${Number(d.scores[k])===v?'on':''} ${Number(a[k])===v?'ai':''}" data-fix-url="${esc(item.url)}" data-fix-key="${k}" data-fix-val="${v}">${v}</button>`).join('')}</div></div>`).join('');
+  return `<div class="fix-panel">
+    <h4>Correct the AI's scores</h4>
+    ${lines}
+    <textarea rows="2" data-fix-reason="${esc(item.url)}" placeholder="Why? e.g. handheld phone video, machine noise">${esc(d.reason)}</textarea>
+    <div class="fix-note">Dashed box = AI's score. If the AI was right, just save: agreements count too.</div>
+    <div class="fix-actions"><button class="fix-save" data-fix-save="${esc(item.url)}">Save review</button><button class="fix-cancel" data-fix-cancel="${esc(item.url)}">Cancel</button></div>
+  </div>`;
+}
+function wireFixPanels(area){
+  const byUrl = url => currentItems.find(i=>i.url===url);
+  area.querySelectorAll('[data-fix-open]').forEach(b=> b.onclick = ()=>{
+    const it = byUrl(b.dataset.fixOpen); if(!it || !it.ai) return;
+    const base = it.team || it.ai;
+    fixDraft[it.url] = { scores: Object.fromEntries(FIX_KEYS.map(([k])=>[k, Number(base[k])])), reason: it.teamReason || '' };
+    fixOpen.add(it.url); render();
+  });
+  area.querySelectorAll('[data-fix-cancel]').forEach(b=> b.onclick = ()=>{ fixOpen.delete(b.dataset.fixCancel); render(); });
+  area.querySelectorAll('[data-fix-key]').forEach(b=> b.onclick = ()=>{
+    const d = fixDraft[b.dataset.fixUrl]; if(!d) return;
+    d.scores[b.dataset.fixKey] = Number(b.dataset.fixVal);
+    b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+  });
+  area.querySelectorAll('[data-fix-reason]').forEach(t=> t.oninput = ()=>{ const d = fixDraft[t.dataset.fixReason]; if(d) d.reason = t.value; });
+  area.querySelectorAll('[data-fix-save]').forEach(b=> b.onclick = async ()=>{
+    const it = byUrl(b.dataset.fixSave), d = fixDraft[b.dataset.fixSave]; if(!it || !d) return;
+    b.disabled = true; b.textContent = 'Saving…';
+    try{
+      const res = await gs('saveCorrection', { mcat: currentMcat, platform: it.platform, url: it.url, title: it.title || '',
+        ai: it.ai, team: d.scores, reason: d.reason, source: 'Card' });
+      it.team = Object.assign({}, d.scores); it.teamReason = d.reason; it.reviewedBy = status.reviewer || 'you';
+      if(res && res.accuracy) teachAccuracy = res.accuracy;
+      fixOpen.delete(it.url);
+      assignSuggestedRanks(currentItems); render();
+    }catch(e){
+      b.disabled = false; b.textContent = 'Save review';
+      alert('Review not saved: ' + e.message);
+    }
+  });
+}
+
+function aiBlock(item){
+  if(item.ai){
+    const a = item.ai;
+    const t = item.team;
+    const cell = (key, label, tip) => {
+      const changed = t && Number(t[key]) !== Number(a[key]);
+      return `<span class="${changed ? 'fixed' : ''}" title="${tip}${changed ? ' (AI ' + a[key] + ', team ' + t[key] + ')' : ''}">${label}<b>${changed ? `<s>${a[key]}</s>${t[key]}` : (t ? t[key] : a[key])}/5</b></span>`;
+    };
+    return `<div class="ai-row">
+        ${cell('production_quality','Prod','Production quality')}
+        ${cell('hook_strength','Hook','Hook strength (first 3-5 sec)')}
+        ${cell('message_usp_clarity','USP','Message / USP clarity')}
+        ${cell('product_quality','Product','Product quality')}
+      </div>
+      ${t ? `<span class="fixed-badge">✓ Reviewed by ${esc(item.reviewedBy || 'team')}</span>` : ''}
+      ${t && item.teamReason ? `<div class="ai-reason"><b>Team:</b> ${esc(item.teamReason)}</div>` : ''}
+      <div class="ai-reason">${esc(a.reason)}</div>
+      ${fixPanel(item)}
+      ${a.observations ? `<details class="ai-obs"><summary>What AI saw</summary>${esc(a.observations)}</details>` : ''}
+      ${a.model && a.model !== status.geminiModel ? `<div class="ai-reason">Scored with backup model ${esc(a.model)} (main model was busy)</div>` : ''}`;
+  }
+  if(item.aiBusy) return `<div class="ai-pending"><div class="spinner"></div>AI is watching this video…</div>`;
+  if(item.aiError) return `<div class="ai-err">AI could not score: ${esc(item.aiError)}</div>`;
+  if(status.hasGemini) return `<div class="ai-pending">⏳ Waiting for AI ranking</div>`;
+  return '';
+}
+
+// ---------- render ----------
+let currentItems = [];
+let activeFilter = 'all';
+let rankFilter = 'all';     // all | A | B | C | —
+let geoFilter = 'all';      // all | india | india-confirmed
+let typeFilter = 'all';     // all | brand | collab | influencer | unclear
+let aiFilter = 'all';       // all | scored | pending | flagged
+let currentMcat = '';
+
+function effectiveRank(i){ return i.userRank || i.suggestedRank || '—'; }
+// Creator filter: all | india-confirmed | india-likely | other
+function passesGeo(i){
+  if(geoFilter==='all') return true;
+  const st = i.indiaStatus;
+  if(geoFilter==='india-confirmed') return st==='confirmed';
+  if(geoFilter==='india-likely') return st==='likely';
+  return st!=='confirmed' && st!=='likely';
+}
+function passesAi(i){
+  if(aiFilter==='all') return true;       // flagged videos stay visible, marked on the card
+  if(aiFilter==='scored') return !!i.ai && !i.flag;
+  if(aiFilter==='flagged') return !!i.flag;
+  return !i.ai;
+}
+
+const SEARCH_ICON = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+
+function render(){
+  const area = document.getElementById('resultsArea');
+  const keepY = window.scrollY;
+  // Redrawing the cards can make the browser jump up; put the user back where they were.
+  requestAnimationFrame(()=>{ if(window.scrollY < keepY - 2) window.scrollTo(0, keepY); });
+  let items = currentItems.slice();
+  if(activeFilter!=='all') items = items.filter(i=>i.platform===activeFilter);
+  items = items.filter(passesGeo).filter(passesAi);
+  if(typeFilter!=='all') items = items.filter(i=>effectiveType(i)===typeFilter);
+  if(rankFilter==='—') items = items.filter(i=>!['A','B','C'].includes(effectiveRank(i)));
+  else if(rankFilter!=='all') items = items.filter(i=>effectiveRank(i)===rankFilter);
+
+  const sortVal = document.getElementById('sortSelect') ? document.getElementById('sortSelect').value : 'final';
+  const fs = i => (i.finalScore===null || i.finalScore===undefined) ? -1 : i.finalScore;
+  items.sort((a,b)=>{
+    if(sortVal==='views') return (b.views||0)-(a.views||0);
+    if(sortVal==='likes') return (b.likes||0)-(a.likes||0);
+    if(sortVal==='comments') return (b.comments||0)-(a.comments||0);
+    if(sortVal==='eng') return (engagementPct(b)||0)-(engagementPct(a)||0);
+    return (fs(b)-fs(a)) || ((engagementPct(b)||0)-(engagementPct(a)||0));
+  });
+
+  updateAiBar();
+
+  if(currentItems.length===0){
+    area.innerHTML = `<div class="empty-state"><div class="empty-ic">${SEARCH_ICON}</div><h3>No results yet</h3><p>Search an MCAT above to pull matching Shorts and Reels.</p></div>`;
+    return;
+  }
+
+  const ytCount = currentItems.filter(i=>i.platform==='yt').length;
+  const igCount = currentItems.filter(i=>i.platform==='ig').length;
+
+  // counts for rank chips respect platform + country + type + AI filters
+  const base = currentItems.filter(i=>(activeFilter==='all'||i.platform===activeFilter) && passesGeo(i) && passesAi(i) && (typeFilter==='all'||effectiveType(i)===typeFilter));
+  const typeBase = currentItems.filter(i=>(activeFilter==='all'||i.platform===activeFilter) && passesGeo(i));
+  const tc = t => typeBase.filter(i=>effectiveType(i)===t).length;
+  const rc = r => base.filter(i=>effectiveRank(i)===r).length;
+  const geoBase = currentItems.filter(i=>activeFilter==='all'||i.platform===activeFilter);
+  const inConf = geoBase.filter(i=>i.indiaStatus==='confirmed').length;
+  const inLikely = geoBase.filter(i=>i.indiaStatus==='likely').length;
+  const inOther = geoBase.length - inConf - inLikely;
+  const aiScored = typeBase.filter(i=>i.ai && !i.flag).length;
+  const aiFlagged = typeBase.filter(i=>i.flag).length;
+  const aiPending = typeBase.filter(i=>!i.ai).length;
+
+  const notRanked = base.filter(i=>!['A','B','C'].includes(effectiveRank(i)));
+  const nr = notRanked.length;
+  const waitingAi = notRanked.filter(i=>!i.ai && !i.aiError).length;
+  const nrDesc = nr === 0 ? 'Parameters missing'
+    : waitingAi ? `${waitingAi} waiting for AI${nr - waitingAi ? ' · ' + (nr - waitingAi) + ' missing data' : ''}`
+    : 'Parameters missing';
+  const statCard = (key, cls, label, val, desc) =>
+    `<button type="button" class="stat ${cls} ${rankFilter===key?'active':''}" data-r="${key}">
+      <div class="k">${cls==='total'?'':'<span class="dot"></span>'}${label}</div>
+      <div class="v">${val}</div><div class="d">${desc}</div></button>`;
+  let html = `<div class="stats">
+    ${statCard('all','total','Total content', base.length, `${ytCount} YouTube · ${igCount} Instagram`)}
+    ${statCard('A','A','Rank A', rc('A'), 'Best quality')}
+    ${statCard('B','B','Rank B', rc('B'), 'Usable')}
+    ${statCard('C','C','Rank C', rc('C'), 'Weak')}
+    ${statCard('—','N','Not ranked yet', nr, nrDesc)}
+  </div>
+  <div class="filter-panel">
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="lbl">Source</span>
+        <span class="chip pchip ${activeFilter==='all'?'active':''}" data-f="all">☰ All sources<span class="cnt">${currentItems.length}</span></span>
+        <span class="chip pchip ${activeFilter==='yt'?'active':''}" data-f="yt"><svg class="ic" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="5" fill="#e62117"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>YouTube<span class="cnt">${ytCount}</span></span>
+        <span class="chip pchip ${activeFilter==='ig'?'active':''}" data-f="ig"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#d62976" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="#d62976"/></svg>Instagram<span class="cnt">${igCount}</span></span>
+      </div>
+      <div class="filter-group">
+        <span class="lbl">Creator</span>
+        <span class="chip gchip ${geoFilter==='all'?'active':''}" data-g="all" title="Every video in the results">Total videos<span class="cnt">${geoBase.length}</span></span>
+        <span class="chip gchip ${geoFilter==='india-confirmed'?'active':''}" data-g="india-confirmed" title="The YouTube channel says its country is India">🇮🇳 Confirmed Indian<span class="cnt">${inConf}</span></span>
+        <span class="chip gchip ${geoFilter==='india-likely'?'active':''}" data-g="india-likely" title="No country given, but the title or caption has Hindi, ₹, Indian cities or similar">🇮🇳 Likely Indian<span class="cnt">${inLikely}</span></span>
+        ${(!lastIndiaOnly || inOther) ? `<span class="chip gchip ${geoFilter==='other'?'active':''}" data-g="other" title="Creator is from another country, or the country could not be identified (most Instagram reels land here)">🌍 Other / unknown<span class="cnt">${inOther}</span></span>` : ''}
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="lbl">Video type</span>
+        <span class="chip tchip ${typeFilter==='all'?'active':''}" data-t="all">All<span class="cnt">${typeBase.length}</span></span>
+        <span class="chip tchip ${typeFilter==='brand'?'active':''}" data-t="brand">🏭 Brand / Manufacturer<span class="cnt">${tc('brand')}</span></span>
+        <span class="chip tchip ${typeFilter==='collab'?'active':''}" data-t="collab">🤝 Seller collab<span class="cnt">${tc('collab')}</span></span>
+        <span class="chip tchip ${typeFilter==='influencer'?'active':''}" data-t="influencer">🎥 Influencer<span class="cnt">${tc('influencer')}</span></span>
+        <span class="chip tchip ${typeFilter==='unclear'?'active':''}" data-t="unclear">❔ Unclear<span class="cnt">${tc('unclear')}</span></span>
+      </div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-group">
+        <span class="lbl">AI check</span>
+        <span class="chip achip ${aiFilter==='all'?'active':''}" data-a="all" title="All videos found for this MCAT">All<span class="cnt">${typeBase.length - aiFlagged}</span></span>
+        <span class="chip achip ${aiFilter==='scored'?'active':''}" data-a="scored" title="AI has watched and scored these videos">🤖 AI-ranked<span class="cnt">${aiScored}</span></span>
+        <span class="chip achip ${aiFilter==='pending'?'active':''}" data-a="pending" title="AI has not watched these yet (waiting, or AI could not score them)">⏳ Not AI-ranked yet<span class="cnt">${aiPending}</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="toolbar">
+    <div class="counts">Showing ${items.length} of ${currentItems.length} results for "<b>${esc(currentMcat)}</b>" — ${ytCount} YouTube, ${igCount} Instagram${igLastStats ? ` · <span title="Instagram was searched for: ${esc(igLastStats.variants.join(' | '))}">Instagram: ${igLastStats.unique} reels found from ${igLastStats.variants.length} searches</span>` : ''}${aiFlagged ? ` · <span title="AI watched these and found them banned (narcotics, weapons, adult, gambling, wildlife, fake currency, explosives, alcohol, banned pesticides, tobacco) or not about this MCAT. They stay visible with a red 🚩 flag and are ranked C.">${aiFlagged} flagged by AI (banned or off-topic), marked 🚩 on the card</span>` : ''}${hiddenOffTopic ? ` · <span title="Title, caption, description and tags do not mention this MCAT (at least 2 of its main words), so these were not shown and not sent to AI. No Gemini credit spent.">${hiddenOffTopic} skipped, not about this MCAT (${hiddenOffTopicBy.yt} YouTube, ${hiddenOffTopicBy.ig} Instagram)</span>` : ''}${hiddenForeign ? ` · <span title="India only is on. YouTube: channel not confirmed or likely Indian. Instagram: nothing in the caption, hashtags, creator name, bio or location shows an Indian creator. Not shown and not sent to AI. Untick India only to see them.">${hiddenForeign} skipped, not Indian (${hiddenByPlat.yt} YouTube, ${hiddenByPlat.ig} Instagram)</span>` : ''}</div>
+    <div class="filters">
+      <select class="sort" id="sortSelect">
+        <option value="final">Sort: Final score</option>
+        <option value="eng">Sort: Engagement %</option>
+        <option value="views">Sort: Views</option>
+        <option value="likes">Sort: Likes</option>
+        <option value="comments">Sort: Comments</option>
+      </select>
+      <button class="export-btn" id="exportBtn">Export CSV</button>
+    </div>
+  </div>`;
+  if(items.length===0){
+    html += `<div class="empty-state"><h3>Nothing matches these filters</h3><p>Switch Rank, Creator or AI check back to "All" to see more.</p></div>`;
+  }
+  html += `<div class="grid">`;
+
+  items.forEach((item, idx)=>{
+    const eng = engagementPct(item);
+    const rank = effectiveRank(item);
+    const thumbHtml = item.thumbnail
+      ? `<img src="${esc(item.thumbnail)}" loading="lazy" alt="" referrerpolicy="no-referrer">`
+      : `<div class="noimg">No preview</div>`;
+    html += `<div class="card ${item.flag ? 'flagged' : ''}" data-idx="${idx}">
+      <div class="thumb-wrap">
+        ${thumbHtml}
+        <span class="platform-tag ${item.platform}">${item.platform==='yt'?'YouTube':'Instagram'}</span>
+        <span class="rank-tag ${rank}" title="${rank === '—' ? (!item.ai && !item.aiError ? 'Waiting for AI to watch this video' : 'Parameters missing') : 'Content Rank ' + rank}">${rank === '—' && !item.ai && !item.aiError && status.hasGemini ? '⏳' : rank}</span>
+        ${item.indiaStatus==='confirmed' ? '<span class="geo-tag">🇮🇳 India</span>'
+          : item.indiaStatus==='likely' ? '<span class="geo-tag likely" title="Guessed from caption/name — no declared country">🇮🇳 Likely</span>'
+          : item.country ? `<span class="geo-tag">${esc(item.country)}</span>` : ''}
+        ${item.flag ? `<span class="flag-tag">🚩 ${esc(item.flag)}</span>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${esc(item.title)||'(no caption)'}</div>
+        <div class="card-creator">${esc(item.creator)||'Unknown creator'}</div>
+        <div class="type-row">
+          <span class="type-tag ${effectiveType(item)}" title="${esc(item.userType ? 'Set manually' : (item.typeReason||''))}">${TYPE_LABELS[effectiveType(item)]}</span>
+          <select class="type-select" data-idx="${idx}" aria-label="Video type">
+            <option value="">Type: auto</option>
+            <option value="brand" ${item.userType==='brand'?'selected':''}>Brand / Manufacturer</option>
+            <option value="collab" ${item.userType==='collab'?'selected':''}>Seller collab</option>
+            <option value="influencer" ${item.userType==='influencer'?'selected':''}>Influencer</option>
+          </select>
+        </div>
+        ${item.flag ? `<div class="flag-note">${item.flag === 'Banned'
+          ? 'AI flagged this as banned content (e.g. narcotics, weapons, adult, gambling, alcohol, tobacco). Do not use. Ranked C.'
+          : 'AI found this video is not about "' + esc(currentMcat) + '". Ranked C. Check before use.'}</div>` : ''}
+        ${aiBlock(item)}
+        ${breakdownBlock(item)}
+        <div class="stat-row">
+          <span title="Followers / subscribers">👥 <b>${fmtNum(item.followers)}</b></span>
+          <span>👁 <b>${fmtNum(item.views)}</b></span>
+          <span>♥ <b>${fmtNum(item.likes)}</b></span>
+          <span>💬 <b>${fmtNum(item.comments)}</b></span>
+          ${item.shares!==undefined ? `<span>↗ <b>${fmtNum(item.shares)}</b></span>` : ''}
+        </div>
+        <div class="eng-row">
+          <span class="eng-val">${eng!==null ? eng.toFixed(2)+'% eng.' : '—'}</span>
+          <select class="rank-select" data-idx="${idx}">
+            <option value="">Rank: auto (${item.suggestedRank||'—'})</option>
+            <option value="A" ${item.userRank==='A'?'selected':''}>A</option>
+            <option value="B" ${item.userRank==='B'?'selected':''}>B</option>
+            <option value="C" ${item.userRank==='C'?'selected':''}>C</option>
+          </select>
+        </div>
+        <div class="card-links">
+          <a href="${esc(item.url)}" target="_blank">Open video ↗</a>
+        </div>
+        <button class="raw-toggle" data-idx="${idx}">Show raw data</button>
+        <pre class="raw-pre" style="display:none">${esc(JSON.stringify(item.raw, null, 2))}</pre>
+      </div>
+    </div>`;
+  });
+  html += `</div>`;
+  area.innerHTML = html;
+
+  // wire up filter chips
+  area.querySelectorAll('.pchip').forEach(c=> c.onclick = ()=>{ activeFilter = c.dataset.f; render(); updateLoadMore(); });
+  area.querySelectorAll('.stat').forEach(c=> c.onclick = ()=>{ rankFilter = c.dataset.r; render(); });
+  area.querySelectorAll('.gchip').forEach(c=> c.onclick = ()=>{ geoFilter = c.dataset.g; render(); });
+  area.querySelectorAll('.tchip').forEach(c=> c.onclick = ()=>{ typeFilter = c.dataset.t; render(); });
+  area.querySelectorAll('.achip').forEach(c=> c.onclick = ()=>{ aiFilter = c.dataset.a; render(); });
+  area.querySelectorAll('.type-select').forEach(sel=>{
+    sel.onchange = (e)=>{ items[Number(e.target.dataset.idx)].userType = e.target.value || null; render(); };
+  });
+  const sortSel = document.getElementById('sortSelect');
+  if(sortSel) sortSel.value = sortVal;
+  if(sortSel) sortSel.onchange = render;
+  const exportBtn = document.getElementById('exportBtn');
+  if(exportBtn) exportBtn.onclick = exportCsv;
+
+  area.querySelectorAll('.rank-select').forEach(sel=>{
+    sel.onchange = (e)=>{
+      const idx = Number(e.target.dataset.idx);
+      items[idx].userRank = e.target.value || null;
+      render();
+    };
+  });
+  wireFixPanels(area);
+  area.querySelectorAll('.bd-toggle').forEach(btn=>{
+    btn.onclick = ()=>{
+      const url = btn.dataset.url;
+      if(openBreakdowns.has(url)) openBreakdowns.delete(url); else openBreakdowns.add(url);
+      const t = btn.closest('.card-body').querySelector('.bd-table');
+      const show = openBreakdowns.has(url);
+      t.style.display = show ? 'table' : 'none';
+      btn.textContent = (show ? 'Hide' : 'Show') + ' breakdown';
+    };
+  });
+  area.querySelectorAll('.raw-toggle').forEach(btn=>{
+    btn.onclick = (e)=>{
+      const pre = e.target.nextElementSibling;
+      pre.style.display = pre.style.display==='none' ? 'block' : 'none';
+      e.target.textContent = pre.style.display==='none' ? 'Show raw data' : 'Hide raw data';
+    };
+  });
+}
+
+function exportCsv(){
+  const head = ['MCAT','Platform','Creator','Creator Country','Followers','Views','Likes','Comments','Engagement %',
+    'Production (1-5)','Hook (1-5)','Message/USP (1-5)','Product Quality (1-5)'];
+  SCORE_PARAMS.forEach(p=>head.push(p.label + ' % (wt ' + Math.round(p.weight * 100) + '%)'));
+  head.push('Team Production','Team Hook','Team USP','Team Product','Team Reason','Reviewed By');
+  head.push('Final Score %','Content Rank','Missing parameters','MCAT Match','Banned','AI Reason','AI Observations','Video Type','Link','Caption/Title');
+  const rows = [head];
+  currentItems.forEach(i=>{
+    const eng = engagementPct(i);
+    const a = i.ai || {};
+    const b = i.breakdown || scoreBreakdown(i);
+    const row = [
+      currentMcat, i.platform==='yt'?'YouTube':'Instagram', i.creator||'',
+      i.country || (i.indiaStatus==='likely' ? 'IN (likely)' : ''),
+      i.followers ?? '', i.views ?? '', i.likes ?? '', i.comments ?? '',
+      eng!==null?eng.toFixed(2):'',
+      a.production_quality||'', a.hook_strength||'', a.message_usp_clarity||'', a.product_quality||''
+    ];
+    b.rows.forEach(r=>row.push(r.pct === null ? '' : r.pct));
+    const tm = i.team || {};
+    row.push(tm.production_quality||'', tm.hook_strength||'', tm.message_usp_clarity||'', tm.product_quality||'', i.teamReason||'', i.team ? (i.reviewedBy||'') : '');
+    row.push(i.finalScore === null || i.finalScore === undefined ? '' : i.finalScore,
+      effectiveRank(i), b.missing.join('; '), a.mcat_match||'', a.banned_category||'', a.reason || i.aiError || '', a.observations || '',
+      TYPE_LABELS[effectiveType(i)], i.url||'', (i.title||'').replace(/\n/g,' '));
+    rows.push(row);
+  });
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `content-scout_${currentMcat.replace(/\s+/g,'-')}.csv`;
+  a.click();
+}
+
+// ---------- search flow ----------
+function autoAiOn(){ const el = document.getElementById('autoAi'); return !!(el && el.checked); }
+
+async function runSearch(){
+  const mcat = document.getElementById('mcatInput').value.trim();
+  if(!mcat) return;
+  currentMcat = mcat;
+  ai.stop = true;                     // stop AI ranking from the previous search
+  const mySearch = ++searchId;
+  more = { query: mcat, batch: 20, ytToken:'', ytDone:true, igLimit:0, igDone:true, busy:false };
+  currentItems = [];
+  updateLoadMore();
+  updateAiBar();
+  await statusReady;
+  const limit = document.getElementById('perPlatform').value;
+  const errBox = document.getElementById('errorBanner');
+  errBox.innerHTML = '';
+  document.getElementById('loadingRow').style.display = 'flex';
+  setLoading('Searching…');
+  document.getElementById('searchBtn').disabled = true;
+  document.getElementById('resultsArea').innerHTML = '';
+
+  const [ytRes, igRes] = await Promise.all([
+    searchYouTube(mcat, limit),
+    searchInstagram(mcat, limit)
+  ]);
+  if(mySearch !== searchId) return;   // a newer search started meanwhile
+
+  document.getElementById('loadingRow').style.display = 'none';
+  document.getElementById('searchBtn').disabled = false;
+
+  const errors = [];
+  if(ytRes.error) errors.push(ytRes.error);
+  if(igRes.error) errors.push(igRes.error);
+  if(igRes.note) errors.push(igRes.note);
+  if(ytRes.skipped && igRes.skipped) errors.push(status.isAdmin
+    ? 'No shared connections set up — open Connections and add at least one API key.'
+    : 'No shared connections are configured yet. Ask the app owner to set them up.');
+  if(errors.length) errBox.innerHTML = errors.map(e=>`<div class="error-banner">${esc(e)}</div>`).join('');
+
+  currentItems = [];
+  hiddenForeign = 0;
+  hiddenOffTopic = 0;
+  hiddenOffTopicBy = { yt:0, ig:0 };
+  igLastStats = null;
+  hiddenByPlat = { yt:0, ig:0 };
+  lastIndiaOnly = indiaOnlyOn();
+  geoFilter = 'all';
+  addItems([...ytRes.items, ...igRes.items], new Set());
+  more = {
+    query: mcat, batch: Number(limit),
+    ytToken: ytRes.nextPageToken || '',
+    ytDone: !!(ytRes.skipped || ytRes.error || !ytRes.nextPageToken),
+    igLimit: Number(limit),
+    igDone: !!(igRes.skipped || igRes.error),
+    busy: false
+  };
+  assignSuggestedRanks(currentItems);
+  activeFilter = 'all';
+  rankFilter = 'all';
+  typeFilter = 'all';
+  aiFilter = 'all';
+  render();
+  updateLoadMore();
+  if(autoAiOn()) runAiRanking();
+}
+
+// ---------- load more / infinite scroll ----------
+// YouTube: next page via nextPageToken (true pagination).
+// Instagram: re-runs the Apify actor with a bigger {{limit}} and keeps only new
+// reels, so each load re-scrapes the earlier ones too (costs more Apify credit).
+let searchId = 0;
+let more = { query:'', batch:20, ytToken:'', ytDone:true, igLimit:0, igDone:true, busy:false };
+
+// "India only": keep confirmed + likely Indian creators, drop the rest
+// before they reach the screen or the AI (saves Gemini tokens).
+let hiddenForeign = 0;
+let hiddenByPlat = { yt:0, ig:0 };
+let lastIndiaOnly = true;   // was "India only" ticked for the current results?
+function indiaOnlyOn(){ const el = document.getElementById('indiaOnly'); return !!(el && el.checked); }
+
+// ---------- Instagram pre-checks (run before a reel is shown or sent to AI) ----------
+// 1. MCAT match: the caption or hashtags must mention at least 2 of the MCAT's
+//    main words (or the only one, for a one-word MCAT).
+//    Apify's keyword search returns many unrelated reels (celebrity, news, music).
+// 2. India only: a reel is kept only when its caption, hashtags, creator name,
+//    bio or location shows an Indian sign (see INDIA_WORDS / INDIA_MORE).
+const GENERIC_WORDS = new Set(['machine','machines','making','maker','equipment','equipments','product','products','system','systems',
+  'plant','unit','units','home','industrial','commercial','automatic','manual','best','price','with','from','for','and','the','type','small','big','new','used']);
+function normWord(s){ return String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/iser/g,'izer').replace(/isation/g,'ization').replace(/ise\b/g,'ize'); }
+function stem(w){ return w.replace(/(ings|ing|ers|es|s)$/,''); }
+function mcatKeywords(mcat){
+  const words = normWord(mcat).split(/[^a-z0-9]+/).filter(w=>w.length >= 3);
+  const main = words.filter(w=>!GENERIC_WORDS.has(w));
+  return (main.length ? main : words).map(stem).filter(w=>w.length >= 3);
+}
+function matchesMcat(item, mcat){
+  const keys = mcatKeywords(mcat);
+  if(!keys.length) return true;
+  const text = indiaText(item);
+  if(INDIC_SCRIPT.test(text)) return true;               // Hindi/regional caption: let AI judge it
+  const t = normWord(text).replace(/[^a-z0-9]+/g,' ');
+  const joined = t.replace(/ /g,'');                     // catches #servostabilizer
+  // Full MCAT phrase as one hashtag (e.g. #servovoltagestabilizer) always counts.
+  if(joined.includes(keys.join(''))) return true;
+  // Otherwise at least 2 of the MCAT's main words must appear (1 if the MCAT has only one).
+  const hits = keys.filter(k=>t.includes(k) || joined.includes(k)).length;
+  return hits >= Math.min(2, keys.length);
+}
+const FOREIGN_SCRIPT = /[\u0400-\u04FF\u0600-\u06FF\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/; // Cyrillic, Arabic, Thai, Japanese, Chinese, Korean
+const FOREIGN_WORDS = /(£|€|\busd\b|\bus\$|\bsnl\b|\busa\b|\bunited states\b|\bnew york\b|\bcalifornia\b|\btexas\b|\bflorida\b|\blondon\b|\bmanchester\b|\bcanada\b|\btoronto\b|\baustralia\b|\bsydney\b|\bmelbourne\b|\bphilippines\b|\bnigeria\b|\blagos\b|\bpakistan\b|\blahore\b|\bkarachi\b|\bbangladesh\b|\bdhaka\b|\bnepal\b|\bsri lanka\b|\b(avait|pour|une|avec|dans|tres|tr\u00e8s|para|con|muy|esta|est\u00e1|como|porque|tambien|tamb\u00e9m|voc\u00ea|n\u00e3o|und|nicht|mit)\b)/i;
+function looksForeign(item){
+  const text = indiaText(item);
+  return FOREIGN_SCRIPT.test(text) || FOREIGN_WORDS.test(text);
+}
+let hiddenOffTopic = 0;
+let hiddenOffTopicBy = { yt:0, ig:0 };
+
+function addItems(list, seen){
+  let added = 0;
+  list.forEach(i=>{
+    if(!i.url || seen.has(i.url)) return;
+    seen.add(i.url);
+    i.indiaStatus = indiaStatus(i);
+    // Instagram: skip reels that never mention the MCAT (saves Gemini tokens).
+    // Skip videos whose title/caption/description/tags never mention the MCAT (both platforms),
+    // so Gemini credits are not spent on unrelated videos.
+    if(!matchesMcat(i, currentMcat)){ hiddenOffTopic++; hiddenOffTopicBy[i.platform] = (hiddenOffTopicBy[i.platform] || 0) + 1; return; }
+    // India only: keep confirmed or likely Indian creators only.
+    if(indiaOnlyOn()){
+      const indian = i.indiaStatus === 'confirmed' || i.indiaStatus === 'likely';
+      const skip = !indian;   // YouTube and Instagram: keep confirmed or likely Indian only
+      if(skip){ hiddenForeign++; hiddenByPlat[i.platform] = (hiddenByPlat[i.platform] || 0) + 1; return; }
+    }
+    const t = classifyVideo(i); i.suggestedType = t.type; i.typeReason = t.reason;
+    currentItems.push(i); added++;
+  });
+  return added;
+}
+
+function updateLoadMore(){
+  const row = document.getElementById('loadMoreRow');
+  if(!row) return;
+  if(!currentItems.length && !more.busy){ row.innerHTML = ''; return; }
+  if(more.busy){
+    row.innerHTML = `<div class="loading"><div class="spinner"></div><span id="moreText">Loading more videos…</span></div>`;
+    return;
+  }
+  const wantYt = activeFilter !== 'ig', wantIg = activeFilter !== 'yt';
+  const ytLeft = wantYt && !more.ytDone, igLeft = wantIg && !more.igDone;
+  if(!ytLeft && !igLeft){
+    const which = activeFilter === 'ig' ? 'Instagram reels' : activeFilter === 'yt' ? 'YouTube Shorts' : 'videos';
+    const count = activeFilter === 'all' ? currentItems.length : currentItems.filter(i=>i.platform===activeFilter).length;
+    row.innerHTML = `<p class="more-end">That's all the ${which} we could find for "${esc(more.query)}": ${count}.</p>`;
+    return;
+  }
+  const src = [ytLeft ? 'YouTube' : '', igLeft ? 'Instagram' : ''].filter(Boolean).join(' + ');
+  row.innerHTML = `<button class="more-btn" id="loadMoreBtn">Load more videos (${src})</button>
+    <p class="more-note">Also loads automatically when you scroll to the bottom.</p>`;
+  document.getElementById('loadMoreBtn').onclick = loadMore;
+}
+
+// Load more follows the Source chip: Instagram selected = only new reels,
+// YouTube selected = only new Shorts, All sources = both.
+function moreLeft(){
+  return (activeFilter !== 'ig' && !more.ytDone) || (activeFilter !== 'yt' && !more.igDone);
+}
+async function loadMore(){
+  if(more.busy || !moreLeft() || !currentItems.length) return;
+  const mySearch = searchId;
+  const doYt = activeFilter !== 'ig' && !more.ytDone;
+  const doIg = activeFilter !== 'yt' && !more.igDone;
+  more.busy = true; updateLoadMore();
+
+  const [y, g] = await Promise.all([
+    doYt ? searchYouTube(more.query, more.batch, more.ytToken) : null,
+    doIg ? searchInstagram(more.query, Math.min(more.igLimit + more.batch, IG_MAX_LIMIT)) : null
+  ]);
+  if(mySearch !== searchId) return;   // user started a new search
+
+  const seen = new Set(currentItems.map(i=>i.url));
+  const errors = [];
+  if(y){
+    if(y.error){ errors.push(y.error); more.ytDone = true; }
+    else {
+      addItems(y.items, seen);
+      more.ytToken = y.nextPageToken || '';
+      if(!more.ytToken) more.ytDone = true;
+    }
+  }
+  if(g){
+    if(g.error){ errors.push(g.error); more.igDone = true; }
+    else {
+      if(g.note) errors.push(g.note);
+      more.igLimit = Math.min(more.igLimit + more.batch, IG_MAX_LIMIT);
+      if(more.igLimit >= IG_MAX_LIMIT) more.igDone = true;   // the Apify actor allows at most 100 reels
+      // fresh .mp4 links for reels already on screen (old links expire)
+      g.items.forEach(n=>{ const old = currentItems.find(i=>i.url===n.url); if(old && n.videoUrl) old.videoUrl = n.videoUrl; });
+      const before = seen.size;
+      addItems(g.items, seen);
+      if(seen.size === before) more.igDone = true;   // actor returned nothing new
+    }
+  }
+  if(errors.length){
+    document.getElementById('errorBanner').innerHTML = errors.map(e=>`<div class="error-banner">${esc(e)}</div>`).join('');
+  }
+  assignSuggestedRanks(currentItems);
+  more.busy = false;
+  render();
+  updateLoadMore();
+  if(autoAiOn()) runAiRanking();
+}
+
+window.addEventListener('scroll', ()=>{
+  if(more.busy || !moreLeft() || !currentItems.length) return;
+  if(window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 500) loadMore();
+}, { passive:true });
+
+document.getElementById('searchBtn').onclick = runSearch;
+document.getElementById('mcatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') runSearch(); });
+
+renderRankHelp();
+// ---------- Teach AI from the Manual Ranks tab ----------
+var teachAccuracy = null;   // var: read by updateAiBar, which can run earlier
+const teachModal = document.getElementById('teachModal');
+function showTeachStats(){
+  const el = document.getElementById('teachStats');
+  const a = teachAccuracy;
+  el.innerHTML = a && a.all
+    ? `<b>AI matches the team ${a.all.pct}%</b> of scores so far (${a.all.videos} videos reviewed)${a.last7 ? `; last 7 days: <b>${a.last7.pct}%</b>` : ''}. Target: 80% or more.`
+    : 'No reviews yet. Correct a few cards or run the Manual Ranks tab to start.';
+  const link = document.getElementById('teachSheetLink');
+  const url = (a && a.url) || status.correctionsUrl;
+  if(url){ link.href = url; link.style.display = ''; } else link.style.display = 'none';
+}
+async function refreshAccuracy(){
+  try{ teachAccuracy = await gs('getAccuracy'); }catch(e){ /* sheet not set up yet */ }
+  showTeachStats(); updateAiBar();
+}
+document.getElementById('openTeach').onclick = ()=>{ showTeachStats(); teachModal.classList.add('show'); refreshAccuracy(); };
+document.getElementById('closeTeach').onclick = ()=> teachModal.classList.remove('show');
+teachModal.addEventListener('click', e => { if(e.target === teachModal) teachModal.classList.remove('show'); });
+document.getElementById('runTeach').onclick = async ()=>{
+  const btn = document.getElementById('runTeach'), log = document.getElementById('teachLog');
+  const say = t => { log.style.display = 'block'; log.textContent += t + '\n'; log.scrollTop = log.scrollHeight; };
+  if(!status.hasGemini){ alert('The app owner must add a Gemini API key in Connections first.'); return; }
+  btn.disabled = true; log.textContent = '';
+  try{
+    say('Reading the Manual Ranks tab…');
+    const data = await gs('getManualRanks');
+    if(data.url){ status.correctionsUrl = data.url; showTeachStats(); }
+    if(!data.rows.length){ say('No rows found. Add YouTube links with 1/3/5 scores to the Manual Ranks tab, then run again.'); return; }
+    say(`${data.rows.length} videos found. Scoring them one by one (about 5 a minute on the free Gemini plan)…`);
+    let n = 0, diff = 0;
+    for(const r of data.rows){
+      if(!teachModal.classList.contains('show')){ say('Stopped (window closed).'); break; }
+      let ai = null;
+      for(let attempt = 0; attempt < 4 && !ai; attempt++){
+        await aiSlot();
+        try{ ai = snapAiScores(await scoreVideo({ platform: 'yt', url: r.url, title: '', mcat: r.mcat })); }
+        catch(e){
+          const busy = /503|overloaded|high demand|UNAVAILABLE/i.test(e.message);
+          const wait = busy ? 20 * (attempt + 1) : quotaRetrySeconds(e.message);
+          if(wait === null || wait === -1){ say(`✗ ${r.url}: ${e.message}`); break; }
+          say(`… Gemini busy or at its limit, waiting ${wait}s`); await sleep(wait * 1000);
+        }
+      }
+      if(!ai) continue;
+      const res = await gs('saveCorrection', { mcat: r.mcat, platform: 'yt', url: r.url, title: '', ai, team: r.team,
+        reason: r.reason, source: 'Manual Ranks', reviewer: 'Manual sheet' });
+      n++; if(res.matched < 4) diff++;
+      teachAccuracy = res.accuracy;
+      say(`✓ ${n}/${data.rows.length}: ${res.matched}/4 scores matched${res.matched < 4 ? ' (saved as a correction)' : ''}`);
+      showTeachStats();
+    }
+    say(`Done. ${n} videos compared, ${diff} had differences. The AI will use these corrections from the next review.`);
+  }catch(e){
+    say('Error: ' + e.message);
+  }finally{
+    btn.disabled = false; updateAiBar();
+  }
+};
+statusReady.then(()=>{ if(status.correctionsUrl) refreshAccuracy(); });
+
+const wnModal = document.getElementById('whatsNewModal');
+document.getElementById('openWhatsNew').onclick = e => { e.preventDefault(); document.getElementById('rankModal').classList.remove('show'); wnModal.classList.add('show'); };
+document.getElementById('closeWhatsNew').onclick = () => wnModal.classList.remove('show');
+wnModal.addEventListener('click', e => { if(e.target === wnModal) wnModal.classList.remove('show'); });
+
+const rankModal = document.getElementById('rankModal');
+document.getElementById('openRankHelp').onclick = () => rankModal.classList.add('show');
+document.getElementById('closeRankHelp').onclick = () => rankModal.classList.remove('show');
+rankModal.addEventListener('click', e => { if(e.target === rankModal) rankModal.classList.remove('show'); });
+render();
+</script>
+</body>
+</html>
